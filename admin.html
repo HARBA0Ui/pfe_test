@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuikPark Admin - Mon Profil</title>
+    <style>
+        /* --- DESIGN SYSTEM QUIKPARK ADMIN --- */
+        :root {
+            --qp-dark-primary: #0b0f19;
+            --qp-dark-surface: #1e293b;
+            --qp-orange: #f97316;
+            --qp-orange-hover: #ea580c;
+            --qp-white: #ffffff;
+            --qp-text-muted: #64748b;
+            --qp-border: #334155;
+            
+            --status-success: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--qp-dark-primary);
+            color: #f8fafc;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR NAV ADMIN --- */
+        .sidebar {
+            width: 260px;
+            background: #0f172a;
+            border-right: 1px solid var(--qp-border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            justify-content: space-between;
+        }
+
+        .logo h1 { font-size: 1.5rem; font-weight: 800; }
+        .logo h1 span { color: var(--qp-orange); }
+        .logo .badge-admin {
+            font-size: 0.65rem;
+            background: rgba(249, 115, 22, 0.15);
+            color: var(--qp-orange);
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+
+        .nav-links { list-style: none; margin-top: 40px; flex-grow: 1; }
+        .nav-links li { margin-bottom: 8px; }
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-links li.active a, .nav-links a:hover {
+            background: var(--qp-dark-surface);
+            color: var(--qp-white);
+        }
+
+        /* --- ZONE PRINCIPALE --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: calc(100% - 260px);
+        }
+
+        .page-header {
+            margin-bottom: 35px;
+            border-bottom: 1px solid var(--qp-border);
+            padding-bottom: 20px;
+        }
+        .page-header h2 { font-size: 1.8rem; font-weight: 700; }
+        .page-header p { color: var(--qp-text-muted); margin-top: 4px; }
+
+        /* --- LAYOUT PROFIL --- */
+        .profile-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        .profile-card {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 16px;
+            padding: 30px;
+        }
+
+        /* Header Avatar */
+        .avatar-section {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #2d3748;
+            padding-bottom: 25px;
+        }
+
+        .large-avatar {
+            width: 80px;
+            height: 80px;
+            background: #0f172a;
+            border: 3px solid var(--qp-orange);
+            color: var(--qp-orange);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 800;
+        }
+
+        .role-badge {
+            display: inline-block;
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--status-success);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 6px;
+            text-transform: uppercase;
+            margin-top: 6px;
+        }
+
+        /* Formulaire */
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #e2e8f0;
+        }
+
+        .form-control {
+            background: #0f172a;
+            border: 1px solid var(--qp-border);
+            color: white;
+            padding: 12px 14px;
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.95rem;
+            width: 100%;
+            transition: border-color 0.2s;
+        }
+        .form-control:focus {
+            border-color: var(--qp-orange);
+        }
+        .form-control:disabled {
+            background: #0b0f19;
+            color: #64748b;
+            cursor: not-allowed;
+            border-color: #1e293b;
+        }
+
+        .btn-save-profile {
+            background: var(--qp-orange);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 10px;
+        }
+        .btn-save-profile:hover { background: var(--qp-orange-hover); }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Barre latérale -->
+    <nav class="sidebar">
+        <div>
+            <div class="logo">
+                <h1>Quik<span>Park</span><span class="badge-admin">Admin</span></h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#">Profil Admin</a></li>
+                <li><a href="dachbord.html"> Accueil Admin</a></li>
+            </ul>
+        </div>
+        
+    </nav>
+
+    <!-- Zone principale -->
+    <main class="main-content">
+        
+        <div class="page-header">
+            <div>
+                <h2>Mon Profil Administrateur</h2>
+                <p>Gérez vos informations personnelles, vos identifiants d'accès et la sécurité de votre compte.</p>
+            </div>
+        </div>
+
+        <div class="profile-grid">
+            
+            <!-- BLOC 1 : INFORMATIONS PERSONNELLES -->
+            <section class="profile-card">
+                <div class="avatar-section">
+                    <div class="large-avatar">QP</div>
+                    <div>
+                        <h3 style="font-size: 1.3rem; font-weight: 700;">Équipe QuikPark</h3>
+                        <span class="role-badge">Super Administrateur</span>
+                    </div>
+                </div>
+
+                <h4 class="section-title">👤 Détails du compte</h4>
+                <form onsubmit="return false;">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nom complet</label>
+                            <input type="text" class="form-control" value="QuikPark Admin">
+                        </div>
+                        <div class="form-group">
+                            <label>Adresse E-mail</label>
+                            <input type="email" class="form-control" value="admin@quikpark.tn">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Téléphone Professionnel</label>
+                            <input type="text" class="form-control" value="+216 71 000 000">
+                        </div>
+                        <div class="form-group">
+                            <label>Identifiant Unique (Non modifiable)</label>
+                            <input type="text" class="form-control" value="QP-ADMIN-01" disabled>
+                        </div>
+                    </div>
+                    <button class="btn-save-profile">Mettre à jour le profil</button>
+                </form>
+            </section>
+
+            <!-- BLOC 2 : SÉCURITÉ / MOT DE PASSE -->
+            <section class="profile-card">
+                <h4 class="section-title">🔒 Sécurité & Mot de passe</h4>
+                <p style="color: var(--qp-text-muted); font-size: 0.85rem; margin-bottom: 25px;">Il est fortement conseillé d'utiliser un mot de passe robuste pour protéger l'accès au serveur de gestion.</p>
+                
+                <form onsubmit="return false;">
+                    <div class="form-group" style="margin-bottom: 20px;">
+                        <label>Mot de passe actuel</label>
+                        <input type="password" class="form-control" placeholder="••••••••••••">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Nouveau mot de passe</label>
+                            <input type="password" class="form-control" placeholder="Minimum 8 caractères">
+                        </div>
+                        <div class="form-group">
+                            <label>Confirmer le nouveau mot de passe</label>
+                            <input type="password" class="form-control" placeholder="Répéter le mot de passe">
+                        </div>
+                    </div>
+                    
+                    <button class="btn-save-profile" style="background: transparent; border: 1px solid var(--qp-orange); color: var(--qp-orange);">
+                        Changer le mot de passe
+                    </button>
+                </form>
+            </section>
+
+        </div>
+    </main>
+<script src="admin-profil.js"></script>
+</body>
+</html>

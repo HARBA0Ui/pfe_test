@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuikPark Admin - Configuration Bornes</title>
+    <style>
+        /* --- DESIGN SYSTEM QUIKPARK ADMIN --- */
+        :root {
+            --qp-dark-primary: #0b0f19;
+            --qp-dark-surface: #1e293b;
+            --qp-orange: #f97316;
+            --qp-orange-hover: #ea580c;
+            --qp-white: #ffffff;
+            --qp-text-muted: #64748b;
+            --qp-border: #334155;
+            
+            /* Status Bornes */
+            --ev-charging: #0ea5e9;    /* Bleu Cyan - En charge */
+            --ev-available: #10b981;   /* Vert - Disponible */
+            --ev-fault: #ef4444;       /* Rouge - En panne */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--qp-dark-primary);
+            color: #f8fafc;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR NAV ADMIN --- */
+        .sidebar {
+            width: 260px;
+            background: #0f172a;
+            border-right: 1px solid var(--qp-border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            justify-content: space-between;
+        }
+
+        .logo h1 { font-size: 1.5rem; font-weight: 800; }
+        .logo h1 span { color: var(--qp-orange); }
+        .logo .badge-admin {
+            font-size: 0.65rem;
+            background: rgba(249, 115, 22, 0.15);
+            color: var(--qp-orange);
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+
+        .nav-links { list-style: none; margin-top: 40px; flex-grow: 1; }
+        .nav-links li { margin-bottom: 8px; }
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-links li.active a, .nav-links a:hover {
+            background: var(--qp-dark-surface);
+            color: var(--qp-white);
+        }
+        .nav-links li.active a { border-left: 4px solid var(--qp-orange); }
+
+        /* --- ZONE PRINCIPALE --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: calc(100% - 260px);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+        .page-header h2 { font-size: 1.8rem; font-weight: 700; }
+
+        /* --- SECTION CONFIG GLOBALE (TARIF) --- */
+        .global-config-bar {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 14px;
+            padding: 22px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        .config-inputs {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .input-group label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--qp-text-muted);
+            font-weight: 700;
+        }
+        .input-field {
+            background: #0f172a;
+            border: 1px solid var(--qp-border);
+            padding: 10px 14px;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            outline: none;
+            width: 150px;
+        }
+        .input-field:focus { border-color: var(--qp-orange); }
+
+        .btn-save-global {
+            background: var(--qp-orange);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-save-global:hover { background: var(--qp-orange-hover); }
+
+        /* --- GRID BORNES DE RECHARGE --- */
+        .stations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .station-card {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 16px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .station-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 1px solid var(--qp-border);
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+        }
+        .station-title h3 { font-size: 1.1rem; font-weight: 700; }
+        .station-title p { font-size: 0.8rem; color: var(--qp-text-muted); margin-top: 2px; }
+
+        .badge-station-status {
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+        .badge-station-status.available { background: rgba(16, 185, 129, 0.12); color: var(--ev-available); }
+        .badge-station-status.charging { background: rgba(14, 165, 233, 0.12); color: var(--ev-charging); }
+        .badge-station-status.fault { background: rgba(239, 68, 68, 0.12); color: var(--ev-fault); }
+
+        /* Métriques Live internes à la borne */
+        .station-telemetry {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .telemetry-item {
+            background: #0f172a;
+            border: 1px solid var(--qp-border);
+            border-radius: 8px;
+            padding: 10px;
+        }
+        .telemetry-item label { font-size: 0.7rem; color: var(--qp-text-muted); display: block; margin-bottom: 2px; }
+        .telemetry-item span { font-size: 0.95rem; font-weight: 700; color: var(--qp-white); }
+
+        /* Actions sur la borne */
+        .station-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-station-cmd {
+            flex: 1;
+            background: #0f172a;
+            border: 1px solid var(--qp-border);
+            color: #e2e8f0;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-station-cmd:hover {
+            border-color: var(--qp-orange);
+            color: var(--qp-orange);
+        }
+        .btn-station-cmd.reboot:hover {
+            border-color: var(--ev-fault);
+            color: var(--ev-fault);
+            background: rgba(239, 68, 68, 0.02);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Barre latérale Admin -->
+    <nav class="sidebar">
+        <div>
+            <div class="logo">
+                <h1>Quik<span>Park</span><span class="badge-admin">Admin</span></h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#">📊 Supervison Live</a></li>
+                <li><a href="#">🚗 Places & Zones</a></li>
+                <li><a href="#">🎟️ Gestion Tickets</a></li>
+                <li><a href="#">💳 Flux Financiers</a></li>
+                <li class="active"><a href="#">⚙️ Config Bornes</a></li>
+            </ul>
+        </div>
+        <div style="color: var(--qp-text-muted); font-size: 0.8rem;">Console Admin v3.1</div>
+    </nav>
+
+    <!-- Zone principale -->
+    <main class="main-content">
+        
+        <div class="page-header">
+            <div>
+                <h2>Configuration des Bornes Électriques (EV)</h2>
+                <p style="color: var(--qp-text-muted); margin-top: 4px;">Ajustez la tarification énergétique globale et pilotez les points de charge à distance.</p>
+            </div>
+        </div>
+
+        <!-- Section 1 : Tarification Globale & Puissance maximale autorisée -->
+        <section class="global-config-bar">
+            <div class="config-inputs">
+                <div class="input-group">
+                    <label>Prix du kWh (DT)</label>
+                    <input type="text" class="input-field" value="0,450">
+                </div>
+                <div class="input-group">
+                    <label>Limite de charge (kW)</label>
+                    <input type="number" class="input-field" value="22">
+                </div>
+                <div class="input-group">
+                    <label>Frais d'occupation / min</label>
+                    <input type="text" class="input-field" value="0,050">
+                </div>
+            </div>
+            <button class="btn-save-global">Appliquer la tarification</button>
+        </section>
+
+        <!-- Section 2 : Liste des Bornes IoT -->
+        <section class="stations-grid">
+            
+            <!-- Borne 1 - En charge -->
+            <div class="station-card">
+                <div class="station-header">
+                    <div class="station-title">
+                        <h3>Borne EV-01</h3>
+                        <p>Zone A - Place A-06 • IP : .70</p>
+                    </div>
+                    <span class="badge-station-status charging">En Charge</span>
+                </div>
+                <div class="station-telemetry">
+                    <div class="telemetry-item"><label>Puissance Délivrée</label><span>11.4 kW</span></div>
+                    <div class="telemetry-item"><label>Énergie Transmise</label><span>24.3 kWh</span></div>
+                    <div class="telemetry-item"><label>Température Interne</label><span>34°C</span></div>
+                    <div class="telemetry-item"><label>Véhicule Connecté</label><span>215 TN 4321</span></div>
+                </div>
+                <div class="station-actions">
+                    <button class="btn-station-cmd">Brider à 7kW</button>
+                    <button class="btn-station-cmd reboot">Couper / Reboot</button>
+                </div>
+            </div>
+
+            <!-- Borne 2 - Disponible -->
+            <div class="station-card">
+                <div class="station-header">
+                    <div class="station-title">
+                        <h3>Borne EV-02</h3>
+                        <p>Zone A - Place A-12 • IP : .71</p>
+                    </div>
+                    <span class="badge-station-status available">Disponible</span>
+                </div>
+                <div class="station-telemetry">
+                    <div class="telemetry-item"><label>Puissance Délivrée</label><span>0.0 kW</span></div>
+                    <div class="telemetry-item"><label>Énergie Transmise</label><span>0.0 kWh</span></div>
+                    <div class="telemetry-item"><label>Température Interne</label><span>22°C</span></div>
+                    <div class="telemetry-item"><label>Véhicule Connecté</label><span>Aucun</span></div>
+                </div>
+                <div class="station-actions">
+                    <button class="btn-station-cmd">Brider à 7kW</button>
+                    <button class="btn-station-cmd reboot">Couper / Reboot</button>
+                </div>
+            </div>
+
+            <!-- Borne 3 - En panne -->
+            <div class="station-card">
+                <div class="station-header">
+                    <div class="station-title">
+                        <h3>Borne EV-03</h3>
+                        <p>Zone C - Place C-01 • IP : .72</p>
+                    </div>
+                    <span class="badge-station-status fault">Erreur Com</span>
+                </div>
+                <div class="station-telemetry">
+                    <div class="telemetry-item"><label>Puissance Délivrée</label><span>-- kW</span></div>
+                    <div class="telemetry-item"><label>Énergie Transmise</label><span>-- kWh</span></div>
+                    <div class="telemetry-item"><label>Température Interne</label><span>--°C</span></div>
+                    <div class="telemetry-item"><label>Véhicule Connecté</label><span>Inconnu</span></div>
+                </div>
+                <div class="station-actions">
+                    <button class="btn-station-cmd" disabled style="opacity: 0.3; cursor: not-allowed;">Brider</button>
+                    <button class="btn-station-cmd reboot" style="border-color: var(--ev-fault); color: var(--ev-fault);">Forcer Reboot</button>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+    <script src="ev-config.js"></script>
+
+</body>
+</html>

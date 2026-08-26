@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuikPark Admin - Gestion Utilisateurs</title>
+    <style>
+        /* --- DESIGN SYSTEM QUIKPARK ADMIN --- */
+        :root {
+            --qp-dark-primary: #0b0f19;
+            --qp-dark-surface: #1e293b;
+            --qp-orange: #f97316;
+            --qp-orange-hover: #ea580c;
+            --qp-white: #ffffff;
+            --qp-text-muted: #64748b;
+            --qp-border: #334155;
+            
+            /* Status Utilisateurs */
+            --user-active: #10b981;    /* Actif */
+            --user-suspended: #ef4444; /* Suspendu */
+            --accent-cyan: #0ea5e9;    /* Abonné */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--qp-dark-primary);
+            color: #f8fafc;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR NAV ADMIN --- */
+        .sidebar {
+            width: 260px;
+            background: #0f172a;
+            border-right: 1px solid var(--qp-border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            justify-content: space-between;
+        }
+
+        .logo h1 { font-size: 1.5rem; font-weight: 800; }
+        .logo h1 span { color: var(--qp-orange); }
+        .logo .badge-admin {
+            font-size: 0.65rem;
+            background: rgba(249, 115, 22, 0.15);
+            color: var(--qp-orange);
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+
+        .nav-links { list-style: none; margin-top: 40px; flex-grow: 1; }
+        .nav-links li { margin-bottom: 8px; }
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-links li.active a, .nav-links a:hover {
+            background: var(--qp-dark-surface);
+            color: var(--qp-white);
+        }
+        .nav-links li.active a { border-left: 4px solid var(--qp-orange); }
+
+        /* --- ZONE PRINCIPALE --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: calc(100% - 260px);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+        .page-header h2 { font-size: 1.8rem; font-weight: 700; }
+
+        /* --- FILTRES DE RECHERCHE --- */
+        .search-bar {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .search-input {
+            flex-grow: 1;
+            background: #0f172a;
+            border: 1px solid var(--qp-border);
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: white;
+            outline: none;
+        }
+        .search-input:focus { border-color: var(--qp-orange); }
+
+        .filter-select {
+            background: #0f172a;
+            border: 1px solid var(--qp-border);
+            color: #f8fafc;
+            padding: 12px 16px;
+            border-radius: 8px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* --- TABLEAU DES UTILISATEURS --- */
+        .users-panel {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 16px;
+            padding: 25px;
+            overflow-x: auto;
+        }
+
+        .users-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .users-table th {
+            padding: 14px 16px;
+            color: var(--qp-text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            border-bottom: 1px solid var(--qp-border);
+        }
+
+        .users-table td {
+            padding: 16px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #2d3748;
+            color: #e2e8f0;
+            vertical-align: middle;
+        }
+
+        .users-table tr:last-child td { border: none; }
+
+        /* Profil info (Avatar + Nom + Email) */
+        .user-profile-cell {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .avatar-placeholder {
+            width: 40px;
+            height: 40px;
+            background: #0f172a;
+            border: 1px solid var(--qp-border);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: var(--qp-orange);
+        }
+
+        /* Badges */
+        .badge-type {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-type.subscriber { background: rgba(14, 165, 233, 0.12); color: var(--accent-cyan); }
+        .badge-type.regular { background: #0f172a; color: #94a3b8; border: 1px solid var(--qp-border); }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        /* Boutons d'action */
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-user-action {
+            background: #0f172a;
+            border: 1px solid var(--qp-border);
+            color: #e2e8f0;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-user-action:hover {
+            border-color: var(--qp-orange);
+            color: var(--qp-orange);
+        }
+        .btn-user-action.suspend:hover {
+            border-color: var(--user-suspended);
+            color: var(--user-suspended);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Barre latérale -->
+    <nav class="sidebar">
+        <div>
+            <div class="logo">
+                <h1>Quik<span>Park</span><span class="badge-admin">Admin</span></h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#">🏠 Accueil Admin</a></li>
+                <li><a href="#">📊 Supervison Live</a></li>
+                <li><a href="#">🚗 Places & Zones</a></li>
+                <li><a href="#">🎟️ Gestion Tickets</a></li>
+                <li><a href="#">💳 Flux Financiers</a></li>
+                <li class="active"><a href="#">👤 Gestion Clients</a></li>
+            </ul>
+        </div>
+        <div style="color: var(--qp-text-muted); font-size: 0.8rem;">Console Admin v3.1</div>
+    </nav>
+
+    <!-- Zone principale -->
+    <main class="main-content">
+        
+        <div class="page-header">
+            <div>
+                <h2>Gestion des Comptes Utilisateurs</h2>
+                <p style="color: var(--qp-text-muted); margin-top: 4px;">Suivez les utilisateurs enregistrés, vérifiez les portefeuilles mobiles et gérez les accès.</p>
+            </div>
+        </div>
+
+        <!-- Barre de recherche rapide -->
+        <section class="search-bar">
+            <input type="text" class="search-input" placeholder="Rechercher un utilisateur par nom, e-mail ou téléphone...">
+            <select class="filter-select">
+                <option value="">Tous les types</option>
+                <option value="regular">Régulier (Occasionnel)</option>
+                <option value="subscriber">Abonné Mensuel</option>
+            </select>
+            <select class="filter-select">
+                <option value="">Tous les statuts</option>
+                <option value="active">Actif</option>
+                <option value="suspended">Suspendu</option>
+            </select>
+        </section>
+
+        <!-- Tableau des utilisateurs -->
+        <section class="users-panel">
+            <table class="users-table">
+                <thead>
+                    <tr>
+                        <th>Utilisateur</th>
+                        <th>Téléphone</th>
+                        <th>Type de compte</th>
+                        <th>Solde Wallet</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Utilisateur 1 -->
+                    <tr>
+                        <td>
+                            <div class="user-profile-cell">
+                                <div class="avatar-placeholder">AB</div>
+                                <div>
+                                    <div style="font-weight: 700; color: white;">Ahmed Ben Ali</div>
+                                    <div style="font-size: 0.8rem; color: var(--qp-text-muted);">ahmed.ba@gmail.com</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="font-family: monospace;">+216 98 765 432</td>
+                        <td><span class="badge-type subscriber">Abonné</span></td>
+                        <td style="font-weight: 700; color: white;">42,500 DT</td>
+                        <td><span class="status-dot" style="background: var(--user-active);"></span>Actif</td>
+                        <td class="actions-cell">
+                            <button class="btn-user-action">Historique</button>
+                            <button class="btn-user-action suspend">Suspendre</button>
+                        </td>
+                    </tr>
+
+                    <!-- Utilisateur 2 -->
+                    <tr>
+                        <td>
+                            <div class="user-profile-cell">
+                                <div class="avatar-placeholder">MT</div>
+                                <div>
+                                    <div style="font-weight: 700; color: white;">Marwen Trabelsi</div>
+                                    <div style="font-size: 0.8rem; color: var(--qp-text-muted);">marwen.tr@outlook.com</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="font-family: monospace;">+216 22 114 887</td>
+                        <td><span class="badge-type regular">Régulier</span></td>
+                        <td style="font-weight: 700; color: white;">12,000 DT</td>
+                        <td><span class="status-dot" style="background: var(--user-active);"></span>Actif</td>
+                        <td class="actions-cell">
+                            <button class="btn-user-action">Historique</button>
+                            <button class="btn-user-action suspend">Suspendre</button>
+                        </td>
+                    </tr>
+
+                    <!-- Utilisateur 3 -->
+                    <tr>
+                        <td>
+                            <div class="user-profile-cell">
+                                <div class="avatar-placeholder" style="color: #64748b;">SM</div>
+                                <div>
+                                    <div style="font-weight: 700; color: white;">Sonia Mansour</div>
+                                    <div style="font-size: 0.8rem; color: var(--qp-text-muted);">sonia.m@yahoo.fr</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td style="font-family: monospace;">+216 55 432 109</td>
+                        <td><span class="badge-type subscriber">Abonné</span></td>
+                        <td style="font-weight: 700; color: white;">0,000 DT</td>
+                        <td><span class="status-dot" style="background: var(--user-suspended);"></span>Suspendu</td>
+                        <td class="actions-cell">
+                            <button class="btn-user-action">Historique</button>
+                            <button class="btn-user-action" style="border-color: var(--user-active); color: var(--user-active);">Réactiver</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+    <script src="util.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuikPark - Admin Dashboard</title>
+    <!-- Liaison avec le fichier CSS externe -->
+    <link rel="stylesheet" href="dachbord.css">
+    <!-- Intégration des icônes FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+
+    <!-- SIDEBAR (Barre latérale) -->
+    <aside class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-square-parking"></i> Quik<span>Park</span>
+        </div>
+        <ul class="sidebar-menu">
+            <li class="active">
+                <a href="#"><i class="fa-solid fa-chart-pie"></i> Vue d'ensemble</a>
+            </li>
+            <li>
+                <a href="Untitled-3.html"><i class="fa-solid fa-square-parking"></i> Place Parking </a>
+            </li>
+            <li>
+                <a href="superadmin.html"><i class="fa-solid fa-car"></i> Réservations</a>
+            </li>
+            <li>
+                <a href="histoclient.html"><i class="fa-solid fa-users"></i> Utilisateurs</a>
+            </li>
+            <li>
+                <a href="finance.html"><i class="fa-solid fa-wallet"></i> Paiements</a>
+            </li>
+            <li>
+                <a href="parametree.html"><i class="fa-solid fa-gear"></i> Paramètres</a>
+            </li>
+        </ul>
+        <div class="sidebar-footer">
+            <a href="#"><i class="fa-solid fa-right-from-bracket"></i> &nbsp; Déconnexion</a>
+        </div>
+    </aside>
+
+    <!-- CONTENU PRINCIPAL -->
+    <main class="main-content">
+        
+        <!-- HEADER (Barre du haut) -->
+        <header>
+            <div class="search-bar">
+                <i class="fa-solid fa-magnifying-glass" style="color: var(--gris-texte);"></i>
+                <input type="text" placeholder="Rechercher...">
+            </div>
+            
+            <div class="header-profile">
+                <div class="notification-icon">
+                    <i class="fa-solid fa-bell"></i>
+                    <span class="badge">3</span>
+                </div>
+                <div class="user-info">
+                    <img src="profil.jpg" alt="Avatar">
+                    <div class="user-details">
+                        <span>Admin</span>
+                        <small>Administrateur</small>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- CORPS DE LA PAGE -->
+        <div class="page-body">
+            <div class="page-title">
+                <h1>Tableau de bord</h1>
+            </div>
+
+            <!-- CARDS DE STATISTIQUES -->
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Réservations Actives</h3>
+                        <p>142</p>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-circle-check"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Revenus du jour</h3>
+                        <p>320 TND</p>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-money-bill-wave"></i>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-info">
+                        <h3>Places Libres</h3>
+                        <p>45</p>
+                    </div>
+                    <div class="stat-icon">
+                        <i class="fa-solid fa-unlock"></i>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SECTION BLOCS DE DONNÉES -->
+            <div class="data-section">
+                
+                <!-- TABLEAU DES RÉSERVATIONS -->
+                <div class="table-container">
+                    <div class="section-header">
+                        <h2>Réservations Récentes</h2>
+                        <button class="btn-view-all">Voir tout</button>
+                    </div>
+                    <div style="overflow-x: auto;">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Client</th>
+                                    <th>Zone</th>
+                                    <th>Matricule</th>
+                                    <th>Statut</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Ahmed Ben Ali</td>
+                                    <td>Zone A - Place 12</td>
+                                    <td>215 TN 4432</td>
+                                    <td><span class="status success">Confirmé</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Sonia Tounsi</td>
+                                    <td>Zone B - Place 05</td>
+                                    <td>180 TN 9851</td>
+                                    <td><span class="status pending">En attente</span></td>
+                                </tr>
+                                <tr>
+                                    <td>Mohamed Trabelsi</td>
+                                    <td>Zone A - Place 02</td>
+                                    <td>195 TN 1200</td>
+                                    <td><span class="status success">Confirmé</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- FLUX D'ACTIVITÉ -->
+                <div class="activity-container">
+                    <div class="section-header">
+                        <h2>Flux d'activité</h2>
+                    </div>
+                    <ul class="activity-list">
+                        <li class="activity-item">
+                            <div class="activity-dot"><i class="fa-solid fa-plus" style="color: var(--oranger);"></i></div>
+                            <div class="activity-info">
+                                <p>Nouvelle réservation créée</p>
+                                <small>Il y a 5 min</small>
+                            </div>
+                        </li>
+                        <li class="activity-item">
+                            <div class="activity-dot"><i class="fa-solid fa-credit-card" style="color: #10b981;"></i></div>
+                            <div class="activity-info">
+                                <p>Paiement reçu (45 TND)</p>
+                                <small>Il y a 22 min</small>
+                            </div>
+                        </li>
+                        <li class="activity-item">
+                            <div class="activity-dot"><i class="fa-solid fa-user-gear"></i></div>
+                            <div class="activity-info">
+                                <p>Profil admin mis à jour</p>
+                                <small>Il y a 1 heure</small>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </main>
+    <script src="dashboard.js"></script>
+
+</body>
+</html>

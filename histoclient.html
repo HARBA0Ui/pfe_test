@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuikPark Admin - Historique Client Spécifique</title>
+    <style>
+        /* --- DESIGN SYSTEM QUIKPARK ADMIN --- */
+        :root {
+            --qp-dark-primary: #0b0f19;
+            --qp-dark-surface: #1e293b;
+            --qp-orange: #f97316;
+            --qp-orange-hover: #ea580c;
+            --qp-white: #ffffff;
+            --qp-text-muted: #64748b;
+            --qp-border: #334155;
+            
+            --status-success: #10b981;
+            --status-warning: #f59e0b;
+            --accent-cyan: #0ea5e9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--qp-dark-primary);
+            color: #f8fafc;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR NAV ADMIN --- */
+        .sidebar {
+            width: 260px;
+            background: #0f172a;
+            border-right: 1px solid var(--qp-border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            justify-content: space-between;
+        }
+
+        .logo h1 { font-size: 1.5rem; font-weight: 800; }
+        .logo h1 span { color: var(--qp-orange); }
+        .logo .badge-admin {
+            font-size: 0.65rem;
+            background: rgba(249, 115, 22, 0.15);
+            color: var(--qp-orange);
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+
+        .nav-links { list-style: none; margin-top: 40px; flex-grow: 1; }
+        .nav-links li { margin-bottom: 8px; }
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-links li.active a, .nav-links a:hover {
+            background: var(--qp-dark-surface);
+            color: var(--qp-white);
+        }
+
+        /* --- ZONE PRINCIPALE --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: calc(100% - 260px);
+        }
+
+        .back-link {
+            display: inline-block;
+            color: var(--qp-orange);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+        }
+
+        /* --- FICHE PROFIL CLIENT CORNER --- */
+        .client-profile-card {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .client-info-block {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .client-avatar {
+            width: 65px;
+            height: 65px;
+            background: #0f172a;
+            border: 2px solid var(--qp-orange);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--qp-orange);
+        }
+
+        .client-meta h2 { font-size: 1.5rem; font-weight: 700; color: white; }
+        .client-meta p { color: var(--qp-text-muted); font-size: 0.9rem; margin-top: 4px; }
+
+        .client-stats-block {
+            display: flex;
+            gap: 30px;
+        }
+
+        .stat-box {
+            text-align: right;
+        }
+        .stat-box label {
+            font-size: 0.75rem;
+            color: var(--qp-text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 5px;
+        }
+        .stat-box span {
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: white;
+        }
+
+        /* --- NAVIGATION PAR ONGLETS (TABS) --- */
+        .tabs-container {
+            border-bottom: 1px solid var(--qp-border);
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--qp-text-muted);
+            padding: 12px 20px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+        .tab-btn:hover { color: white; }
+        .tab-btn.active {
+            color: var(--qp-orange);
+            border-bottom-color: var(--qp-orange);
+        }
+
+        /* --- PANNEAUX DE CONTENU --- */
+        .history-table-container {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 14px;
+            padding: 20px;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .history-table th {
+            padding: 12px 16px;
+            color: var(--qp-text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            border-bottom: 1px solid var(--qp-border);
+        }
+
+        .history-table td {
+            padding: 16px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #2d3748;
+            color: #e2e8f0;
+        }
+
+        .history-table tr:last-child td { border: none; }
+
+        .badge-status {
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .badge-type-tag {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: #0f172a;
+            border: 1px solid var(--qp-border);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Barre latérale -->
+    <nav class="sidebar">
+        <div>
+            <div class="logo">
+                <h1>Quik<span>Park</span><span class="badge-admin">Admin</span></h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#">🏠 Accueil Admin</a></li>
+                <li><a href="#">📊 Supervison Live</a></li>
+                <li><a href="#">🚗 Places & Zones</a></li>
+                <li><a href="#">🎟️ Gestion Tickets</a></li>
+                <li><a href="#">💳 Flux Financiers</a></li>
+                <li><a href="#">👤 Gestion Clients</a></li>
+            </ul>
+        </div>
+        <div style="color: var(--qp-text-muted); font-size: 0.8rem;">Console Admin v3.1</div>
+    </nav>
+
+    <!-- Zone principale -->
+    <main class="main-content">
+        
+        <a href="historique.html" class="back-link">← Retour à la liste des clients</a>
+
+        <div class="page-header">
+            <div>
+                <h2>Fiche Historique Client</h2>
+            </div>
+        </div>
+
+        <!-- Section 1 : Carte d'identité et état du compte du Client -->
+        <section class="client-profile-card">
+            <div class="client-info-block">
+                <div class="client-avatar">AB</div>
+                <div class="client-meta">
+                    <h2>Ahmed Ben Ali</h2>
+                    <p>ID Client : <span style="font-family: monospace; color: white;">#QP-USER-9402</span> • Tel: +216 98 765 432</p>
+                </div>
+            </div>
+            
+            <div class="client-stats-block">
+                <div class="stat-box">
+                    <label>Solde Actuel Wallet</label>
+                    <span style="color: var(--status-success);">42,500 DT</span>
+                </div>
+                <div class="stat-box">
+                    <label>Type d'Abonnement</label>
+                    <span style="color: var(--accent-cyan);">Mensuel (Zone A)</span>
+                </div>
+                <div class="stat-box">
+                    <label>Total Réservations</label>
+                    <span>28 Sessions</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2 : Sélection des catégories d'historique (Tabs) -->
+        <div class="tabs-container">
+            <button class="tab-btn active">🚗 Historique des Stationnements</button>
+            <button class="tab-btn">💳 Historique des Transactions Financières</button>
+        </div>
+
+        <!-- Section 3 : Tableau d'affichage (Exemple actif : Stationnement) -->
+        <div class="history-table-container">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>ID Ticket / Code</th>
+                        <th>Place / Zone</th>
+                        <th>Date & Heure Entrée</th>
+                        <th>Date & Heure Sortie</th>
+                        <th>Durée Totale</th>
+                        <th>Montant Payé</th>
+                        <th>Statut</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="font-family: monospace; color: var(--qp-text-muted);">#TK-8830</td>
+                        <td><span class="badge-type-tag">Zone A - Place A-06</span></td>
+                        <td>24 Juin 2026 à 08:15</td>
+                        <td>24 Juin 2026 à 12:30</td>
+                        <td>4h 15min</td>
+                        <td style="font-weight: 700; color: white;">4,500 DT</td>
+                        <td><span class="badge-status" style="color: var(--status-success);">● Terminé</span></td>
+                    </tr>
+                    <tr>
+                        <td style="font-family: monospace; color: var(--qp-text-muted);">#TK-8712</td>
+                        <td><span class="badge-type-tag">Zone A - Place A-02</span></td>
+                        <td>22 Juin 2026 à 14:00</td>
+                        <td>22 Juin 2026 à 19:15</td>
+                        <td>5h 15min</td>
+                        <td style="font-weight: 700; color: white;">6,000 DT</td>
+                        <td><span class="badge-status" style="color: var(--status-success);">● Terminé</span></td>
+                    </tr>
+                    <tr>
+                        <td style="font-family: monospace; color: var(--qp-text-muted);">#TK-8541</td>
+                        <td><span class="badge-type-tag">Zone B - Place B-11</span></td>
+                        <td>19 Juin 2026 à 09:00</td>
+                        <td>19 Juin 2026 à 10:30</td>
+                        <td>1h 30min</td>
+                        <td style="font-weight: 700; color: white;">2,000 DT</td>
+                        <td><span class="badge-status" style="color: var(--status-success);">● Terminé</span></td>
+                    </tr>
+                    <tr>
+                        <td style="font-family: monospace; color: var(--qp-text-muted);">#TK-8409</td>
+                        <td><span class="badge-type-tag">Zone A - Place A-06</span></td>
+                        <td>15 Juin 2026 à 11:15</td>
+                        <td>--</td>
+                        <td>--</td>
+                        <td style="font-weight: 700; color: var(--status-warning);">0,000 DT</td>
+                        <td><span class="badge-status" style="color: var(--status-warning);">● Annulé / Non Présent</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+    </main>
+    <script src="histoclient.js"></script>
+
+</body>
+</html>

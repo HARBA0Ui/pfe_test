@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuikPark - Sécurité du Compte</title>
+    <style>
+        /* --- DESIGN SYSTEM QUIKPARK --- */
+        :root {
+            --qp-dark-primary: #0b0f19;
+            --qp-dark-surface: #1e293b;
+            --qp-orange: #f97316;
+            --qp-orange-hover: #ea580c;
+            --qp-white: #ffffff;
+            --qp-text-muted: #64748b;
+            --qp-border: #334155;
+            
+            /* Status */
+            --secure-green: #10b981;
+            --secure-glow: rgba(16, 185, 129, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--qp-dark-primary);
+            color: #f8fafc;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR NAV --- */
+        .sidebar {
+            width: 260px;
+            background: #0f172a;
+            border-right: 1px solid var(--qp-border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            justify-content: space-between;
+        }
+
+        .logo h1 { font-size: 1.6rem; font-weight: 800; }
+        .logo h1 span { color: var(--qp-orange); }
+
+        .nav-links { list-style: none; margin-top: 40px; flex-grow: 1; }
+        .nav-links li { margin-bottom: 8px; }
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-links li.active a, .nav-links a:hover {
+            background: var(--qp-dark-surface);
+            color: var(--qp-white);
+        }
+        .nav-links li.active a { border-left: 4px solid var(--qp-orange); }
+
+        /* --- ZONE DE CONTENU PRINCIPALE --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: calc(100% - 260px);
+        }
+
+        .page-header { margin-bottom: 35px; }
+        .page-header h2 { font-size: 1.8rem; font-weight: 700; }
+        .page-header p { color: var(--qp-text-muted); margin-top: 5px; }
+
+        /* --- LAYOUT GRID --- */
+        .security-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 1024px) {
+            .security-grid {
+                grid-template-columns: 1fr 450px;
+            }
+        }
+
+        /* --- MODULES DE SÉCURITÉ (GAUCHE) --- */
+        .security-main {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .security-card {
+            background: var(--qp-dark-surface);
+            border-radius: 12px;
+            border: 1px solid var(--qp-border);
+            padding: 30px;
+        }
+
+        .security-card h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--qp-border);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Formulaire Changement de passe */
+        .password-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-wrapper label {
+            font-size: 0.85rem;
+            color: #94a3b8;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .input-wrapper input {
+            background: #0f172a;
+            border: 1px solid var(--qp-border);
+            padding: 12px;
+            border-radius: 8px;
+            color: white;
+            outline: none;
+            font-size: 0.95rem;
+            transition: border-color 0.2s;
+        }
+
+        .input-wrapper input:focus {
+            border-color: var(--qp-orange);
+        }
+
+        .btn-update {
+            background: var(--qp-orange);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+            width: fit-content;
+            margin-top: 10px;
+        }
+
+        .btn-update:hover { background: var(--qp-orange-hover); }
+
+        /* Bloc Double Facteur (2FA) */
+        .two-factor-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid var(--qp-border);
+        }
+
+        .two-factor-text h4 { font-size: 1rem; font-weight: 600; margin-bottom: 4px; }
+        .two-factor-text p { font-size: 0.85rem; color: var(--qp-text-muted); line-height: 1.4; }
+
+        /* Switch CSS */
+        .switch { position: relative; display: inline-block; width: 46px; height: 24px; flex-shrink: 0; }
+        .switch input { display: none; }
+        .slider { position: absolute; cursor: pointer; inset: 0; background-color: #1e293b; border: 1px solid var(--qp-border); transition: .3s; border-radius: 24px; }
+        .slider::before { content: ""; position: absolute; height: 16px; width: 16px; left: 3px; bottom: 3px; background-color: #94a3b8; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: var(--secure-green); border-color: var(--secure-green); }
+        input:checked + .slider::before { transform: translateX(22px); background-color: white; }
+
+        /* --- SESSIONS APPAREILS (DROITE) --- */
+        .sessions-panel {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 16px;
+            padding: 30px;
+            height: fit-content;
+        }
+
+        .session-status-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: var(--secure-green);
+            background: var(--secure-glow);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 600;
+            margin-bottom: 25px;
+            width: fit-content;
+        }
+
+        .session-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .session-item {
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .session-item:last-child { border: none; padding-bottom: 0; }
+
+        .session-icon {
+            font-size: 1.3rem;
+            background: #0f172a;
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--qp-border);
+        }
+
+        .session-details h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--qp-white);
+        }
+
+        .session-details p {
+            font-size: 0.8rem;
+            color: var(--qp-text-muted);
+            margin-top: 2px;
+        }
+
+        .badge-current {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--secure-green);
+            font-size: 0.7rem;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-weight: 700;
+            margin-left: 6px;
+            text-transform: uppercase;
+        }
+
+        .btn-revoke-all {
+            width: 100%;
+            background: transparent;
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: all 0.2s;
+        }
+
+        .btn-revoke-all:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barre latérale globale -->
+    <nav class="sidebar">
+        <div>
+            <div class="logo">
+                <h1>Quik<span>Park</span></h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#">Vue d'ensemble</a></li>
+                <li><a href="#">Réservation</a></li>
+                <li><a href="#">Mes Tickets</a></li>
+                <li><a href="#">Bornes de Recharge</a></li>
+                <li class="active"><a href="#">Paramètres</a></li>
+            </ul>
+        </div>
+        <div style="color: var(--qp-text-muted); font-size: 0.8rem;">Version OS v2.4</div>
+    </nav>
+
+    <!-- Zone principale -->
+    <main class="main-content">
+        
+        <div class="page-header">
+            <h2>Sécurité et Connexion</h2>
+            <p>Protégez votre compte QuikPark en gérant vos informations d'authentification et vos sessions.</p>
+        </div>
+
+        <div class="security-grid">
+            
+            <!-- SECTION GAUCHE : Actions & Formulaires -->
+            <div class="security-main">
+                
+                <!-- Bloc 1 : Mot de passe -->
+                <div class="security-card">
+                    <h3>🔒 Modifier le mot de passe</h3>
+                    <form class="password-form" action="#">
+                        <div class="input-wrapper">
+                            <label for="current-pass">Mot de passe actuel</label>
+                            <input type="password" id="current-pass" placeholder="••••••••">
+                        </div>
+                        <div class="input-wrapper">
+                            <label for="new-pass">Nouveau mot de passe</label>
+                            <input type="password" id="new-pass" placeholder="Minimum 8 caractères">
+                        </div>
+                        <div class="input-wrapper">
+                            <label for="confirm-pass">Confirmer le nouveau mot de passe</label>
+                            <input type="password" id="confirm-pass" placeholder="Ressaisir le mot de passe">
+                        </div>
+                        <button type="submit" class="btn-update">Mettre à jour le mot de passe</button>
+                    </form>
+                </div>
+
+                <!-- Bloc 2 : Double Facteur (2FA) -->
+                <div class="security-card">
+                    <h3>🛡️ Protection renforcée</h3>
+                    <div class="two-factor-box">
+                        <div class="two-factor-text">
+                            <h4>Authentification à deux facteurs (2FA)</h4>
+                            <p>Ajoutez une couche de protection en exigeant un code de sécurité à chaque nouvelle tentative de connexion.</p>
+                        </div>
+                        <label class="switch">
+                            <input type="checkbox" checked>
+                            <span class="slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- SECTION DROITE : Historique des sessions (Appareils) -->
+            <div class="sessions-panel">
+                <div class="session-status-header">
+                    🛡️ Votre compte est parfaitement sécurisé
+                </div>
+                
+                <h3 style="font-size: 1.1rem; font-weight: 700; margin-bottom: 20px;">Appareils connectés</h3>
+                
+                <div class="session-list">
+                    
+                    <!-- Appareil 1 (Actuel) -->
+                    <div class="session-item">
+                        <div class="session-icon">📱</div>
+                        <div class="session-details">
+                            <h4>Tunis, Tunisie <span class="badge-current">Actif</span></h4>
+                            <p>Application Mobile • iPhone 15 Pro</p>
+                            <p style="color: var(--qp-text-muted); font-size: 0.75rem;">Il y a quelques secondes</p>
+                        </div>
+                    </div>
+
+                    <!-- Appareil 2 -->
+                    <div class="session-item">
+                        <div class="session-icon">💻</div>
+                        <div class="session-details">
+                            <h4>Ariana, Tunisie</h4>
+                            <p>Navigateur Web • Google Chrome (Windows)</p>
+                            <p style="color: var(--qp-text-muted); font-size: 0.75rem;">Hier à 14:22</p>
+                        </div>
+                    </div>
+
+                    <!-- Appareil 3 -->
+                    <div class="session-item">
+                        <div class="session-icon">📱</div>
+                        <div class="session-details">
+                            <h4>Sousse, Tunisie</h4>
+                            <p>Application Mobile • Safari (iPad)</p>
+                            <p style="color: var(--qp-text-muted); font-size: 0.75rem;">12 Juin 2026</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Déconnexion globale en cas de doute -->
+                <button class="btn-revoke-all">Déconnecter tous les autres appareils</button>
+            </div>
+
+        </div>
+    </main>
+
+</body>
+</html>

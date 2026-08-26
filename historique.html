@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuikPark Admin - Historique Global</title>
+    <style>
+        /* --- DESIGN SYSTEM QUIKPARK ADMIN --- */
+        :root {
+            --qp-dark-primary: #0b0f19;
+            --qp-dark-surface: #1e293b;
+            --qp-orange: #f97316;
+            --qp-orange-hover: #ea580c;
+            --qp-white: #ffffff;
+            --qp-text-muted: #64748b;
+            --qp-border: #334155;
+            
+            /* Event Categories */
+            --evt-io: #10b981;       /* Entrée / Sortie (Vert) */
+            --evt-money: #f59e0b;    /* Financier (Orange/Jaune) */
+            --evt-system: #ef4444;   /* Système / Alerte (Rouge) */
+            --evt-hardware: #0ea5e9; /* Bornes / Matériel (Cyan) */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--qp-dark-primary);
+            color: #f8fafc;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR NAV ADMIN --- */
+        .sidebar {
+            width: 260px;
+            background: #0f172a;
+            border-right: 1px solid var(--qp-border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            justify-content: space-between;
+        }
+
+        .logo h1 { font-size: 1.5rem; font-weight: 800; }
+        .logo h1 span { color: var(--qp-orange); }
+        .logo .badge-admin {
+            font-size: 0.65rem;
+            background: rgba(249, 115, 22, 0.15);
+            color: var(--qp-orange);
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+
+        .nav-links { list-style: none; margin-top: 40px; flex-grow: 1; }
+        .nav-links li { margin-bottom: 8px; }
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-links li.active a, .nav-links a:hover {
+            background: var(--qp-dark-surface);
+            color: var(--qp-white);
+        }
+        .nav-links li.active a { border-left: 4px solid var(--qp-orange); }
+
+        /* --- ZONE PRINCIPALE --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: calc(100% - 260px);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+        .page-header h2 { font-size: 1.8rem; font-weight: 700; }
+
+        /* --- BARRE DE FILTRES AVANCÉE --- */
+        .filter-grid {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 14px;
+            padding: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .filter-group label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--qp-text-muted);
+            font-weight: 700;
+        }
+
+        .filter-control {
+            background: #0f172a;
+            border: 1px solid var(--qp-border);
+            color: #f8fafc;
+            padding: 11px 14px;
+            border-radius: 8px;
+            outline: none;
+            font-size: 0.9rem;
+            cursor: pointer;
+            width: 100%;
+        }
+        .filter-control:focus { border-color: var(--qp-orange); }
+
+        .btn-export {
+            background: #0f172a;
+            border: 1px solid var(--qp-orange);
+            color: var(--qp-orange);
+            padding: 11px 20px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            height: 44px;
+        }
+        .btn-export:hover {
+            background: var(--qp-orange);
+            color: white;
+        }
+
+        /* --- PANNEAU DE L'HISTORIQUE --- */
+        .history-panel {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 16px;
+            padding: 25px;
+            overflow-x: auto;
+        }
+
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .history-table th {
+            padding: 14px 16px;
+            color: var(--qp-text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            border-bottom: 1px solid var(--qp-border);
+        }
+
+        .history-table td {
+            padding: 16px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #2d3748;
+            color: #e2e8f0;
+            vertical-align: middle;
+        }
+
+        .history-table tr:last-child td { border: none; }
+
+        /* Badge Catégorie d'événement */
+        .evt-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .evt-badge.io { background: rgba(16, 185, 129, 0.1); color: var(--evt-io); }
+        .evt-badge.money { background: rgba(245, 158, 11, 0.1); color: var(--evt-money); }
+        .evt-badge.hardware { background: rgba(14, 165, 233, 0.1); color: var(--evt-hardware); }
+        .evt-badge.system { background: rgba(239, 68, 68, 0.1); color: var(--evt-system); }
+
+        .btn-view {
+            background: #0f172a;
+            border: 1px solid var(--qp-border);
+            color: #94a3b8;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-view:hover {
+            border-color: var(--qp-white);
+            color: var(--qp-white);
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Barre latérale -->
+    <nav class="sidebar">
+        <div>
+            <div class="logo">
+                <h1>Quik<span>Park</span><span class="badge-admin">Admin</span></h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#">🏠 Accueil Admin</a></li>
+                <li><a href="#">📊 Supervison Live</a></li>
+                <li><a href="#">🚗 Places & Zones</a></li>
+                <li><a href="#">🎟️ Gestion Tickets</a></li>
+                <li><a href="#">💳 Flux Financiers</a></li>
+                <li class="active"><a href="#">📜 Historique Log</a></li>
+            </ul>
+        </div>
+        <div style="color: var(--qp-text-muted); font-size: 0.8rem;">Console Admin v3.1</div>
+    </nav>
+
+    <!-- Zone principale -->
+    <main class="main-content">
+        
+        <div class="page-header">
+            <div>
+                <h2>Journal Historique & Logs</h2>
+                <p style="color: var(--qp-text-muted); margin-top: 4px;">Consultez les archives système, l'historique des entrées/sorties et les logs d'activité.</p>
+            </div>
+        </div>
+
+        <!-- Formulaire de recherche et filtres de l'historique -->
+        <section class="filter-grid">
+            <div class="filter-group">
+                <label>Recherche par mot-clé</label>
+                <input type="text" class="filter-control" placeholder="Ex: Nom, Matricule, ID...">
+            </div>
+            
+            <div class="filter-group">
+                <label>Type d'événement</label>
+                <select class="filter-control">
+                    <option value="">Tous les types</option>
+                    <option value="io">Entrées / Sorties</option>
+                    <option value="money">Paiements & Recharges</option>
+                    <option value="hardware">Bornes & Matériel</option>
+                    <option value="system">Actions Admin / Système</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Date Début</label>
+                <input type="date" class="filter-control">
+            </div>
+
+            <div class="filter-group">
+                <label>Date Fin</label>
+                <input type="date" class="filter-control">
+            </div>
+
+            <button class="btn-export">📥 Exporter en CSV</button>
+        </section>
+
+        <!-- Tableau contenant l'historique -->
+        <section class="history-panel">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>Date & Heure</th>
+                        <th>Catégorie</th>
+                        <th>Description de l'action</th>
+                        <th>Acteur / Identifiant</th>
+                        <th>Détails</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Log 1: Entrée/Sortie -->
+                    <tr>
+                        <td style="color: #94a3b8;">24 Juin 2026 • 22:14</td>
+                        <td><span class="evt-badge io">Accès Véhicule</span></td>
+                        <td><span style="color: white; font-weight: 600;">Sortie enregistrée</span> (Barrière Sortie B)</td>
+                        <td style="font-family: monospace; font-weight: 600;">215 TN 4321</td>
+                        <td><button class="btn-view">Inspecter</button></td>
+                    </tr>
+
+                    <!-- Log 2: Financier -->
+                    <tr>
+                        <td style="color: #94a3b8;">24 Juin 2026 • 19:45</td>
+                        <td><span class="evt-badge money">Finance</span></td>
+                        <td>Recharge de portefeuille acceptée par l'admin</td>
+                        <td>Sami Kallel (Wallet)</td>
+                        <td><button class="btn-view">Inspecter</button></td>
+                    </tr>
+
+                    <!-- Log 3: Matériel/Borne -->
+                    <tr>
+                        <td style="color: #94a3b8;">24 Juin 2026 • 15:30</td>
+                        <td><span class="evt-badge hardware">Bornes EV</span></td>
+                        <td>Commande de <span style="color: var(--evt-system);">Reboot Forcé</span> envoyée à distance</td>
+                        <td style="font-family: monospace;">Borne EV-03</td>
+                        <td><button class="btn-view">Inspecter</button></td>
+                    </tr>
+
+                    <!-- Log 4: Système/Admin -->
+                    <tr>
+                        <td style="color: #94a3b8;">23 Juin 2026 • 09:12</td>
+                        <td><span class="evt-badge system">Système</span></td>
+                        <td>Modification des prix du kWh global de <span style="color: white;">0,400 DT</span> à <span style="color: white;">0,450 DT</span></td>
+                        <td>Admin (Console)</td>
+                        <td><button class="btn-view">Inspecter</button></td>
+                    </tr>
+
+                    <!-- Log 5: Entrée/Sortie -->
+                    <tr>
+                        <td style="color: #94a3b8;">23 Juin 2026 • 08:05</td>
+                        <td><span class="evt-badge io">Accès Véhicule</span></td>
+                        <td><span style="color: white; font-weight: 600;">Entrée enregistrée</span> (Barrière Entrée A)</td>
+                        <td style="font-family: monospace; font-weight: 600;">180 TN 9852</td>
+                        <td><button class="btn-view">Inspecter</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+    <script src="histoglobal.js"></script>
+
+</body>
+</html>

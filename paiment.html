@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuikPark - Paiement et Facturation</title>
+    <style>
+        /* --- DESIGN SYSTEM QUIKPARK --- */
+        :root {
+            --qp-dark-primary: #0b0f19;
+            --qp-dark-surface: #1e293b;
+            --qp-orange: #f97316;
+            --qp-orange-hover: #ea580c;
+            --qp-white: #ffffff;
+            --qp-text-muted: #64748b;
+            --qp-border: #334155;
+            --qp-success: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--qp-dark-primary);
+            color: #f8fafc;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR NAV --- */
+        .sidebar {
+            width: 260px;
+            background: #0f172a;
+            border-right: 1px solid var(--qp-border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            justify-content: space-between;
+        }
+
+        .logo h1 { font-size: 1.6rem; font-weight: 800; }
+        .logo h1 span { color: var(--qp-orange); }
+
+        .nav-links { list-style: none; margin-top: 40px; flex-grow: 1; }
+        .nav-links li { margin-bottom: 8px; }
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-links li.active a, .nav-links a:hover {
+            background: var(--qp-dark-surface);
+            color: var(--qp-white);
+        }
+        .nav-links li.active a { border-left: 4px solid var(--qp-orange); }
+
+        /* --- ZONE PRINCIPALE --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: calc(100% - 260px);
+        }
+
+        .page-header { margin-bottom: 35px; }
+        .page-header h2 { font-size: 1.8rem; font-weight: 700; }
+        .page-header p { color: var(--qp-text-muted); margin-top: 5px; }
+
+        /* --- GRID LAYOUT --- */
+        .payment-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 1024px) {
+            .payment-grid {
+                grid-template-columns: 1fr 450px;
+            }
+        }
+
+        /* --- PORTEFEUILLE & METHODES (GAUCHE) --- */
+        .wallet-section {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        /* Solde Card */
+        .balance-card {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+            border: 1px solid var(--qp-border);
+            border-radius: 16px;
+            padding: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .balance-info p {
+            font-size: 0.85rem;
+            color: var(--qp-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 5px;
+        }
+
+        .balance-info h3 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--qp-white);
+        }
+
+        .btn-topup {
+            background: var(--qp-orange);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-topup:hover { background: var(--qp-orange-hover); }
+
+        /* Méthodes de paiement / Cartes */
+        .cards-container {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 16px;
+            padding: 30px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-add-card {
+            background: transparent;
+            border: 1px dashed var(--qp-orange);
+            color: var(--qp-orange);
+            padding: 6px 14px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-add-card:hover {
+            background: rgba(249, 115, 22, 0.1);
+        }
+
+        /* Pur CSS Credit Card Modèle */
+        .credit-card {
+            background: linear-gradient(135deg, #f97316 0%, #b45309 100%);
+            border-radius: 12px;
+            padding: 25px;
+            position: relative;
+            height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+            margin-bottom: 15px;
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .card-chip {
+            width: 38px;
+            height: 28px;
+            background: #fcd34d;
+            border-radius: 4px;
+        }
+
+        .card-type {
+            font-weight: 800;
+            font-style: italic;
+            font-size: 1.2rem;
+        }
+
+        .card-number {
+            font-size: 1.25rem;
+            letter-spacing: 3px;
+            word-spacing: 5px;
+            font-family: 'Courier New', monospace;
+            margin-top: 15px;
+        }
+
+        .card-bottom {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            opacity: 0.9;
+        }
+
+        /* --- HISTORIQUE DES TRANSACTIONS (DROITE) --- */
+        .transactions-panel {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 16px;
+            padding: 30px;
+            height: fit-content;
+        }
+
+        .transaction-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .transaction-item:last-child { border: none; padding-bottom: 0; }
+
+        .tx-info h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .tx-info p {
+            font-size: 0.8rem;
+            color: var(--qp-text-muted);
+        }
+
+        .tx-amount {
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .tx-amount.negative { color: #ef4444; }
+        .tx-amount.positive { color: var(--qp-success); }
+    </style>
+</head>
+<body>
+
+   
+
+    <!-- Zone principale -->
+    <main class="main-content">
+        
+        <div class="page-header">
+            <h2>Paiement & Facturation</h2>
+            <p>Suivez votre solde de compte, gérez vos cartes bancaires et téléchargez vos reçus.</p>
+        </div>
+
+        <div class="payment-grid">
+            
+            <!-- SECTION GAUCHE : Solde et Cartes -->
+            <div class="wallet-section">
+                
+                <!-- Bloc Mon Solde Virtuel -->
+                <div class="balance-card">
+                    <div class="balance-info">
+                        <p>Solde de votre Portefeuille</p>
+                        <h3>24,500 DT</h3>
+                    </div>
+                    <button class="btn-topup">+ Recharger le compte</button>
+                </div>
+
+                <!-- Bloc Cartes Bancaires -->
+                <div class="cards-container">
+                    <div class="section-title">
+                        <h3>Cartes enregistrées</h3>
+                        <button class="btn-add-card">+ Ajouter une carte</button>
+                    </div>
+
+                    <!-- Carte Bancaire Stylisée -->
+                    <div class="credit-card">
+                        <div class="card-top">
+                            <div class="card-chip"></div>
+                            <div class="card-type">VISA</div>
+                        </div>
+                        <div class="card-number">•••• •••• •••• 4321</div>
+                        <div class="card-bottom">
+                            <div>
+                                <p style="font-size: 0.65rem; opacity: 0.6;">Titulaire</p>
+                                <p style="font-weight: 600;">Achwek jlassi</p>
+                            </div>
+                            <div style="text-align: right;">
+                                <p style="font-size: 0.65rem; opacity: 0.6;">Expire</p>
+                                <p style="font-weight: 600;">09/29</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <p style="color: var(--qp-text-muted); font-size: 0.85rem; text-align: center;">
+                        🔒 Vos données bancaires sont chiffrées aux normes de sécurité PCI-DSS.
+                    </p>
+                </div>
+
+            </div>
+
+            <!-- SECTION DROITE : Historique Transactions -->
+            <div class="transactions-panel">
+                <h3 style="font-size: 1.2rem; font-weight: 700;">Historique Récent</h3>
+                
+                <div class="transaction-list">
+                    
+                    <!-- Transaction 1 -->
+                    <div class="transaction-item">
+                        <div class="tx-info">
+                            <h4>Réservation Place #QP-9941</h4>
+                            <p>Aujourd'hui à 14h00 • Terminal Central</p>
+                        </div>
+                        <div class="tx-amount negative">-5,000 DT</div>
+                    </div>
+
+                    <!-- Transaction 2 -->
+                    <div class="transaction-item">
+                        <div class="tx-info">
+                            <h4>Recharge Électrique Borne #04</h4>
+                            <p>Hier à 18h45 • Session 34.5 kWh</p>
+                        </div>
+                        <div class="tx-amount negative">-8,625 DT</div>
+                    </div>
+
+                    <!-- Transaction 3 -->
+                    <div class="transaction-item">
+                        <div class="tx-info">
+                            <h4>Rechargement de compte</h4>
+                            <p>15 Juin 2026 • Via Carte Visa</p>
+                        </div>
+                        <div class="tx-amount positive">+30,000 DT</div>
+                    </div>
+
+                    <!-- Transaction 4 -->
+                    <div class="transaction-item">
+                        <div class="tx-info">
+                            <h4>Réservation Place #QP-8812</h4>
+                            <p>18 Mai 2026 • Zone B / Place B-03</p>
+                        </div>
+                        <div class="tx-amount negative">-6,250 DT</div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </main>
+    <script src="paiment.js"></script>
+
+</body>
+</html>

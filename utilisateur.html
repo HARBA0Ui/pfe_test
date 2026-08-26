@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuikPark - Mon Profil</title>
+    <style>
+        /* --- DESIGN SYSTEM QUIKPARK CLIENT --- */
+        :root {
+            --qp-bg: #0b0f19;
+            --qp-card: #1e293b;
+            --qp-sidebar-bg: #0f172a;
+            --qp-orange: #f97316;
+            --qp-orange-light: rgba(249, 115, 22, 0.1);
+            --qp-white: #ffffff;
+            --qp-text-muted: #94a3b8;
+            --qp-border: #334155;
+            --status-success: #10b981;
+            --status-pending: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--qp-bg);
+            color: #f8fafc;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* --- LAYOUT PRINCIPAL --- */
+        .app-layout {
+            display: flex;
+            width: 100%;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR NAV --- */
+        .sidebar {
+            width: 260px;
+            background: var(--qp-sidebar-bg);
+            border-right: 1px solid var(--qp-border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            justify-content: space-between;
+            flex-shrink: 0;
+        }
+
+        .logo h1 { font-size: 1.6rem; font-weight: 800; }
+        .logo h1 span { color: var(--qp-orange); }
+
+        .nav-links { list-style: none; margin-top: 40px; flex-grow: 1; }
+        .nav-links li { margin-bottom: 8px; }
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: var(--qp-text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-links li.active a, .nav-links a:hover {
+            background: #1e293b;
+            color: var(--qp-white);
+        }
+        .nav-links li.active a { border-left: 4px solid var(--qp-orange); }
+
+        /* --- CONTAINER PRINCIPAL --- */
+        .main-wrapper {
+            flex-grow: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+
+        .profile-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 320px 1fr;
+            gap: 30px;
+        }
+
+        /* --- CARTE DE GAUCHE : INFOS USER --- */
+        .profile-sidebar {
+            background: var(--qp-card);
+            border: 1px solid var(--qp-border);
+            border-radius: 20px;
+            padding: 30px 20px;
+            text-align: center;
+            height: fit-content;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 110px;
+            height: 110px;
+            margin: 0 auto 20px;
+        }
+
+        .avatar-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--qp-orange);
+            background: var(--qp-sidebar-bg);
+        }
+
+        .profile-sidebar h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .profile-sidebar .email {
+            font-size: 0.85rem;
+            color: var(--qp-text-muted);
+            margin-bottom: 25px;
+        }
+
+        /* Balance / Wallet Box */
+        .wallet-box {
+            background: var(--qp-sidebar-bg);
+            border: 1px dashed var(--qp-border);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+
+        .wallet-box span {
+            font-size: 0.8rem;
+            color: var(--qp-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .wallet-box .balance {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: var(--qp-white);
+            margin-top: 5px;
+        }
+
+        .wallet-box .balance span {
+            color: var(--qp-orange);
+            font-size: 1.1rem;
+            margin-left: 3px;
+        }
+
+        .btn-topup {
+            background: var(--qp-orange-light);
+            color: var(--qp-orange);
+            border: 1px solid rgba(249, 115, 22, 0.3);
+            padding: 10px 16px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            display: inline-block;
+            text-align: center;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+
+        .btn-topup:hover {
+            background: var(--qp-orange);
+            color: white;
+        }
+
+        /* --- ZONE DE DROITE : CONTENU PRINCIPAL --- */
+        .profile-main {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .section-card {
+            background: var(--qp-card);
+            border: 1px solid var(--qp-border);
+            border-radius: 20px;
+            padding: 25px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Formulaire d'édition */
+        .profile-form {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .form-group label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #cbd5e1;
+        }
+
+        .form-control {
+            background: var(--qp-sidebar-bg);
+            border: 1px solid var(--qp-border);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+        }
+
+        .form-control:focus {
+            border-color: var(--qp-orange);
+        }
+
+        .btn-save {
+            background: var(--qp-orange);
+            border: none;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 20px;
+            align-self: flex-end;
+            transition: opacity 0.2s;
+        }
+
+        .btn-save:hover { opacity: 0.9; }
+
+        /* --- PROGRAMME FIDÉLITÉ --- */
+        .loyalty-status {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 8px;
+            color: #cbd5e1;
+        }
+
+        .progress-bar-bg {
+            background: var(--qp-sidebar-bg);
+            height: 12px;
+            border-radius: 6px;
+            width: 100%;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar-fill {
+            background: linear-gradient(90deg, #f97316, #fca5a5);
+            height: 100%;
+            width: 70%;
+            border-radius: 6px;
+        }
+
+        .loyalty-tip {
+            font-size: 0.8rem;
+            color: var(--qp-text-muted);
+        }
+
+        /* --- TABLEAU HISTORIQUE --- */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        .res-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        .res-table th {
+            padding: 12px;
+            color: var(--qp-text-muted);
+            border-bottom: 1px solid var(--qp-border);
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .res-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #2d3748;
+            color: #e2e8f0;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-success { background: rgba(16, 185, 129, 0.15); color: var(--status-success); }
+        .badge-pending { background: rgba(245, 158, 11, 0.15); color: var(--status-pending); }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 900px) {
+            .app-layout {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid var(--qp-border);
+            }
+
+            .profile-container {
+                grid-template-columns: 1fr;
+            }
+
+            .main-wrapper {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-layout">
+        <!-- Barre latérale de navigation -->
+        <nav class="sidebar">
+            <div>
+                <div class="logo">
+                    <h1>Quik<span>Park</span></h1>
+                </div>
+                <ul class="nav-links">
+                     <li class="active"><a href="#">Profil</a></li>
+                    <li><a href="vide.html">Vue d'ensemble</a></li>
+                    <li><a href="Untitled-2.html">Réservation</a></li>
+                    <li><a href="ticket.html">Mes Tickets</a></li>
+                    <li><a href="borne de recharge.html">Bornes de Recharge</a></li>
+                    <li><a href="notif.html">Notification</a></li>
+                </ul>
+            </div>
+        </nav>
+
+        <!-- Contenu Principal -->
+        <div class="main-wrapper">
+            <div class="profile-container">
+                
+                <!-- SIDEBAR GAUCHE (Carte Utilisateur) -->
+                <aside class="profile-sidebar">
+                    <div class="avatar-container">
+                        <img src="utilisat.webp" alt="Avatar" class="avatar-img">
+                    </div>
+                    <h3>Achwek jlassi</h3>
+                    <p class="email">achwek.jlassi@gmail.com</p>
+
+                    <div class="wallet-box">
+                        <span>Mon Solde Wallet</span>
+                        <div class="balance">24,500<span>DT</span></div>
+                    </div>
+                    
+                    <a href="paiment.html" class="btn-topup">+ Recharger via Carte</a>
+                </aside>
+
+                <!-- ZONE DE DROITE -->
+                <main class="profile-main">
+                    
+                    <!-- BLOC FIDÉLITÉ -->
+                    <section class="section-card">
+                        <div class="section-title">🎁 Programme de Fidélité QuikPark</div>
+                        <div class="loyalty-status">
+                            <span>Niveau de fidélité : <strong>Membre Actif</strong></span>
+                            <span><strong>7 / 10</strong> réservations</span>
+                        </div>
+                        <div class="progress-bar-bg">
+                            <div class="progress-bar-fill"></div>
+                        </div>
+                        <p class="loyalty-tip">Plus que 3 réservations avant de débloquer votre réduction automatique de 20% sur votre prochain ticket !</p>
+                    </section>
+
+                    <!-- BLOC INFORMATIONS PERSONNELLES -->
+                    <section class="section-card">
+                        <div class="section-title">👤 Mes Informations</div>
+                        <form class="profile-form" onsubmit="event.preventDefault();">
+                            <div class="form-grid">
+                                <div class="form-group">
+                                    <label>Nom complet</label>
+                                    <input type="text" class="form-control" value="Achwek jlassi ">
+                                </div>
+                                <div class="form-group">
+                                    <label>Numéro de Téléphone</label>
+                                    <input type="tel" class="form-control" value="+216 28 853 418">
+                                </div>
+                                <div class="form-group">
+                                    <label>Numéro d'Immatriculation</label>
+                                    <input type="text" class="form-control" value="123 TUN 4567">
+                                </div>
+                                <div class="form-group">
+                                    <label>Mot de passe</label>
+                                    <input type="password" class="form-control" value="••••••••">
+                                </div>
+                            </div>
+                            <button type="submit" class="btn-save">Mettre à jour le profil</button>
+                        </form>
+                    </section>
+
+                    <!-- BLOC HISTORIQUE DES RÉSERVATIONS -->
+                    <section class="section-card">
+                        <div class="section-title">⏳ Réservations Récentes</div>
+                        <div class="table-responsive">
+                            <table class="res-table">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Zone / Place</th>
+                                        <th>Durée</th>
+                                        <th>Montant</th>
+                                        <th>Statut</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>25 Juin 2026</td>
+                                        <td>Zone A - Place #14</td>
+                                        <td>2 heures</td>
+                                        <td>3,500 DT</td>
+                                        <td><span class="badge badge-success">Terminée</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>22 Juin 2026</td>
+                                        <td>Zone B (Borne EV) - #03</td>
+                                        <td>3 heures</td>
+                                        <td>5,850 DT</td>
+                                        <td><span class="badge badge-success">Terminée</span></td>
+                                    </tr>
+                                    <tr>
+                                        <td>26 Juin 2026 (Futur)</td>
+                                        <td>Zone A - Place #09</td>
+                                        <td>1 heure</td>
+                                        <td>2,000 DT</td>
+                                        <td><span class="badge badge-pending">Planifiée</span></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <script src="utilisateur.js"></script>
+</body>
+</html>

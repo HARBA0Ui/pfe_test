@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuikPark - Bornes de Recharge</title>
+    <style>
+        /* --- DESIGN SYSTEM QUIKPARK --- */
+        :root {
+            --qp-dark-primary: #0b0f19;
+            --qp-dark-surface: #1e293b;
+            --qp-orange: #f97316;
+            --qp-white: #ffffff;
+            --qp-text-muted: #64748b;
+            --qp-border: #334155;
+            
+            /* Couleurs Électriques Néon */
+            --electric-cyan: #0ea5e9;
+            --electric-glow: rgba(14, 165, 233, 0.25);
+            --electric-green: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--qp-dark-primary);
+            color: #f8fafc;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR NAV --- */
+        .sidebar {
+            width: 260px;
+            background: #0f172a;
+            border-right: 1px solid var(--qp-border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            justify-content: space-between;
+        }
+
+        .logo h1 { font-size: 1.6rem; font-weight: 800; }
+        .logo h1 span { color: var(--qp-orange); }
+
+        .nav-links { list-style: none; margin-top: 40px; flex-grow: 1; }
+        .nav-links li { margin-bottom: 8px; }
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-links li.active a, .nav-links a:hover {
+            background: var(--qp-dark-surface);
+            color: var(--qp-white);
+        }
+        .nav-links li.active a { border-left: 4px solid var(--qp-orange); }
+
+        /* --- ZONE DE CONTENU PRINCIPALE --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            max-width: 1300px;
+            margin: 0 auto;
+            width: calc(100% - 260px);
+        }
+
+        .page-header { margin-bottom: 35px; }
+        .page-header h2 { font-size: 1.8rem; font-weight: 700; }
+        .page-header p { color: var(--qp-text-muted); margin-top: 5px; }
+
+        /* --- LAYOUT GRID --- */
+        .charging-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 1024px) {
+            .charging-layout {
+                grid-template-columns: 1fr 420px;
+            }
+        }
+
+        /* --- CARTE DE SUIVI TEMPS RÉEL (GAUCHE) --- */
+        .station-monitor {
+            background: var(--qp-dark-surface);
+            border-radius: 16px;
+            padding: 35px;
+            border: 1px solid var(--qp-border);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            position: relative;
+        }
+
+        /* Indicateur de Progression circulaire */
+        .progress-circle-container {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+        }
+
+        /* Cercle lumineux néon en CSS Pur */
+        .outer-glow {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 6px solid #0f172a;
+            border-top: 6px solid var(--electric-cyan);
+            border-right: 6px solid var(--electric-cyan);
+            animation: rotateGlow 3s linear infinite;
+            box-shadow: 0 0 20px var(--electric-glow);
+        }
+
+        @keyframes rotateGlow {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .battery-percentage {
+            z-index: 2;
+        }
+
+        .battery-percentage h3 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--qp-white);
+        }
+
+        .battery-percentage p {
+            color: var(--electric-cyan);
+            font-weight: 600;
+            font-size: 0.85rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Statistiques de Session active */
+        .live-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            width: 100%;
+            background: #0f172a;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 15px;
+            border: 1px solid var(--qp-border);
+        }
+
+        .metric-box p {
+            color: var(--qp-text-muted);
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+
+        .metric-box h4 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--qp-white);
+        }
+
+        /* --- SÉLECTEUR DE BORNE ET CONTROLE (DROITE) --- */
+        .control-panel {
+            background: var(--qp-dark-surface);
+            border-radius: 16px;
+            border: 1px solid var(--qp-border);
+            padding: 30px;
+            height: fit-content;
+        }
+
+        .control-panel h3 {
+            font-size: 1.25rem;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--qp-border);
+            padding-bottom: 12px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #1e293b;
+            font-size: 0.95rem;
+        }
+
+        .info-row span:first-child {
+            color: var(--qp-text-muted);
+        }
+
+        .info-row span:last-child {
+            font-weight: 600;
+        }
+
+        .status-dot {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            color: var(--electric-green);
+            font-weight: 700;
+        }
+
+        .status-dot::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--electric-green);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--electric-green);
+        }
+
+        /* Boutons d'action Électriques */
+        .btn-stop {
+            width: 100%;
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 25px;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn-stop:hover { background: #dc2626; }
+        .btn-stop:active { transform: scale(0.98); }
+
+        .voltage-badge {
+            background: rgba(14, 165, 233, 0.1);
+            color: var(--electric-cyan);
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+
+     <!-- Barre latérale de navigation -->
+    <nav class="sidebar">
+        <div>
+            <div class="logo">
+                <h1>Quik<span>Park</span></h1>
+            </div>
+            <ul class="nav-links">
+                 <li><a href="utilisateur.html">Profil</a></li>
+                <li><a href="vide.html">Vue d'ensemble</a></li>
+                <li><a href="Untitled-2.html">Réservation</a></li>
+                 <li><a href="ticket.html">Mes Tickets</a></li>
+                 <li class="active"><a href="#">Bornes de Recharge</a></li>
+                <li><a href="notif.html">Notification</a></li>
+            </ul>
+        </div>
+        
+    </nav>
+
+
+    <!-- Zone principale -->
+    <main class="main-content">
+        
+        <div class="page-header">
+            <h2>Station de Recharge Intelligente</h2>
+            <p>Supervisez et gérez l'alimentation en énergie de votre véhicule connecté.</p>
+        </div>
+
+        <div class="charging-layout">
+            
+            <!-- Moniteur Temps Réel de Gauche -->
+            <section class="station-monitor">
+                
+                <!-- Cercle d'état de charge fluide -->
+                <div class="progress-circle-container">
+                    <div class="outer-glow"></div>
+                    <div class="battery-percentage">
+                        <h3>00%</h3>
+                        <p>En Charge...</p>
+                    </div>
+                </div>
+
+                <h3 style="font-weight: 700; font-size: 1.4rem; margin-bottom: 5px;">⚡ Session Active</h3>
+                <p style="color: var(--qp-text-muted); font-size: 0.9rem; margin-bottom: 20px;">Véhicule détecté : Tesla Model 3</p>
+
+                <!-- Métriques de puissance et coûts -->
+                <div class="live-metrics">
+                    <div class="metric-box">
+                        <p>Puissance</p>
+                        <h4 style="color: var(--electric-cyan);">22 kW</h4>
+                    </div>
+                    <div class="metric-box">
+                        <p>Énergie</p>
+                        <h4>34.5 kWh</h4>
+                    </div>
+                    <div class="metric-box">
+                        <p>Coût Estimé</p>
+                        <h4 style="color: var(--qp-orange);">8,625 DT</h4>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Panneau de Contrôle Latéral Droit -->
+            <section class="control-panel">
+                <h3>Détails du Point de Charge</h3>
+                
+                <div class="info-row">
+                    <span>Identifiant Borne</span>
+                    <span>#QP-EV-04</span>
+                </div>
+                <div class="info-row">
+                    <span>Emplacement</span>
+                    <span>Zone Électrique / Place E-01</span>
+                </div>
+                <div class="info-row">
+                    <span>État de la ligne</span>
+                    <span class="status-dot">Connectée</span>
+                </div>
+                <div class="info-row">
+                    <span>Vitesse de charge</span>
+                    <span>Accélérée <span class="voltage-badge">AC Triphasé</span></span>
+                </div>
+                <div class="info-row">
+                    <span>Temps Restant</span>
+                    <span style="color: var(--electric-cyan);">~ 24 min (jusqu'à 100%)</span>
+                </div>
+                <div class="info-row" style="margin-top: 15px; border-top: 1px dashed var(--qp-border); padding-top: 15px;">
+                    <span>Tarification Énergie</span>
+                    <span>0,250 DT / kWh</span>
+                </div>
+
+                <!-- Bouton de sécurité d'urgence -->
+                <button class="btn-stop">Interrompre la recharge</button>
+            </section>
+
+        </div>
+    </main>
+    <script src="charging.js"></script>
+
+</body>
+</html>

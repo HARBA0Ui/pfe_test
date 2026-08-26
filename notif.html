@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuikPark - Centre de Notifications</title>
+    <style>
+        /* --- DESIGN SYSTEM QUIKPARK --- */
+        :root {
+            --qp-dark-primary: #0b0f19;
+            --qp-dark-surface: #1e293b;
+            --qp-orange: #f97316;
+            --qp-orange-hover: #ea580c;
+            --qp-white: #ffffff;
+            --qp-text-muted: #64748b;
+            --qp-border: #334155;
+            
+            /* Catégories de couleurs d'alertes */
+            --notif-info: #3b82f6;
+            --notif-success: #10b981;
+            --notif-warning: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--qp-dark-primary);
+            color: #f8fafc;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR NAV --- */
+        .sidebar {
+            width: 260px;
+            background: #0f172a;
+            border-right: 1px solid var(--qp-border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            justify-content: space-between;
+        }
+
+        .logo h1 { font-size: 1.6rem; font-weight: 800; }
+        .logo h1 span { color: var(--qp-orange); }
+
+        .nav-links { list-style: none; margin-top: 40px; flex-grow: 1; }
+        .nav-links li { margin-bottom: 8px; }
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-links li.active a, .nav-links a:hover {
+            background: var(--qp-dark-surface);
+            color: var(--qp-white);
+        }
+        .nav-links li.active a { border-left: 4px solid var(--qp-orange); }
+
+        /* --- ZONE PRINCIPALE --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: calc(100% - 260px);
+        }
+
+        .page-header {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        @media (min-width: 600px) {
+            .page-header {
+                flex-direction: row;
+                align-items: flex-end;
+            }
+        }
+
+        .page-header h2 { font-size: 1.8rem; font-weight: 700; }
+        .page-header p { color: var(--qp-text-muted); margin-top: 5px; }
+
+        /* Action globale */
+        .btn-clear-all {
+            background: transparent;
+            border: 1px solid var(--qp-border);
+            color: #94a3b8;
+            padding: 10px 18px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-clear-all:hover {
+            border-color: var(--qp-orange);
+            color: var(--qp-white);
+        }
+
+        /* --- FILTRES DE NOTIFICATIONS --- */
+        .filter-bar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid var(--qp-border);
+            padding-bottom: 15px;
+            overflow-x: auto;
+        }
+
+        .filter-btn {
+            background: #1e293b;
+            border: 1px solid var(--qp-border);
+            color: #94a3b8;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.2s;
+        }
+
+        .filter-btn.active, .filter-btn:hover {
+            background: var(--qp-orange);
+            color: white;
+            border-color: var(--qp-orange);
+        }
+
+        /* --- LISTE DES NOTIFICATIONS --- */
+        .notif-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* Structure d'une notification */
+        .notif-item {
+            background: var(--qp-dark-surface);
+            border-radius: 12px;
+            border: 1px solid var(--qp-border);
+            padding: 20px;
+            display: flex;
+            gap: 18px;
+            position: relative;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        .notif-item:hover {
+            background: #243146;
+            transform: translateY(-2px);
+        }
+
+        /* Point indicateur "Non Lu" */
+        .notif-item.unread::before {
+            content: '';
+            position: absolute;
+            top: 22px;
+            right: 22px;
+            width: 8px;
+            height: 8px;
+            background: var(--qp-orange);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--qp-orange);
+        }
+
+        /* Badge Icone Graphique gauche */
+        .notif-icon-badge {
+            width: 45px;
+            height: 45px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            flex-shrink: 0;
+        }
+
+        /* Variations de badges selon la gravité */
+        .notif-item.success .notif-icon-badge {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--notif-success);
+        }
+
+        .notif-item.info .notif-icon-badge {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--notif-info);
+        }
+
+        .notif-item.warning .notif-icon-badge {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--notif-warning);
+        }
+
+        /* Contenu Texte */
+        .notif-content {
+            flex-grow: 1;
+            padding-right: 15px;
+        }
+
+        .notif-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 5px;
+        }
+
+        .notif-title {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--qp-white);
+        }
+
+        .notif-time {
+            font-size: 0.8rem;
+            color: var(--qp-text-muted);
+        }
+
+        .notif-body {
+            font-size: 0.9rem;
+            color: #cbd5e1;
+            line-height: 1.5;
+        }
+
+        .notif-action-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: var(--qp-orange);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .notif-action-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <!-- Barre latérale de navigation -->
+    <nav class="sidebar">
+        <div>
+            <div class="logo">
+                <h1>Quik<span>Park</span></h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="utilisateur.html">Profil</a></li>
+                <li><a href="vide.html">Vue d'ensemble</a></li>
+                <li ><a href="#">Réservation</a></li>
+                <li><a href="ticket.html">Mes Tickets</a></li>
+                <li><a href="borne de recharge.html">Bornes de Recharge</a></li>
+                 <li class="active"><a href="notif.html">Notification</a></li>
+                
+            </ul>
+        </div>
+        
+    </nav>
+
+    <!-- Zone principale -->
+    <main class="main-content">
+        
+        <div class="page-header">
+            <div>
+                <h2>Centre de Notifications</h2>
+                <p>Suivez l'état en temps réel de vos réservations, paiements et sessions de recharge.</p>
+            </div>
+            <button class="btn-clear-all">Tout marquer comme lu</button>
+        </div>
+
+        <!-- Barre de filtres de tri -->
+        <div class="filter-bar">
+            <button class="filter-btn active">Toutes (4)</button>
+            <button class="filter-btn">Non lues (2)</button>
+            <button class="filter-btn">Réservations</button>
+            <button class="filter-btn">Recharge EV</button>
+        </div>
+
+        <!-- Liste des éléments de notification -->
+        <div class="notif-list">
+            
+            <!-- Notification 1: Fin de charge (Unread / Warning) -->
+            <div class="notif-item warning unread">
+                <div class="notif-icon-badge">⚡</div>
+                <div class="notif-content">
+                    <div class="notif-meta">
+                        <span class="notif-title">Batterie presque pleine</span>
+                        <span class="notif-time">• Il y a 5 min</span>
+                    </div>
+                    <p class="notif-body">La charge de votre véhicule sur la borne <strong>#QP-EV-04</strong> a atteint 80%. Le rythme de charge va ralentir pour préserver la batterie.</p>
+                    <a href="#" class="notif-action-link">Suivre la session →</a>
+                </div>
+            </div>
+
+            <!-- Notification 2: Réservation validée (Unread / Success) -->
+            <div class="notif-item success unread">
+                <div class="notif-icon-badge">✓</div>
+                <div class="notif-content">
+                    <div class="notif-meta">
+                        <span class="notif-title">Réservation confirmée</span>
+                        <span class="notif-time">• Il y a 1 heure</span>
+                    </div>
+                    <p class="notif-body">Votre paiement de <strong>5,000 DT</strong> a été traité avec succès. Votre place <strong>Zone A / Place A-11</strong> vous attend pour aujourd'hui à 14h00.</p>
+                    <a href="#" class="notif-action-link">Voir mon QR Code →</a>
+                </div>
+            </div>
+
+            <!-- Notification 3: Alerte Rappel (Read / Info) -->
+            <div class="notif-item info">
+                <div class="notif-icon-badge">ℹ</div>
+                <div class="notif-content">
+                    <div class="notif-meta">
+                        <span class="notif-title">Rappel d'expiration</span>
+                        <span class="notif-time">• Hier</span>
+                    </div>
+                    <p class="notif-body">Votre session de stationnement pour le ticket #QP-8812 s'est terminée hier à 11h30. Merci d'avoir utilisé QuikPark !</p>
+                    <a href="#" class="notif-action-link">Consulter la facture →</a>
+                </div>
+            </div>
+
+            <!-- Notification 4: Support / Compte (Read / Info) -->
+            <div class="notif-item info">
+                <div class="notif-icon-badge">⚙</div>
+                <div class="notif-content">
+                    <div class="notif-meta">
+                        <span class="notif-title">Profil mis à jour</span>
+                        <span class="notif-time">• Il y a 3 jours</span>
+                    </div>
+                    <p class="notif-body">Le matricule de votre véhicule principal a été modifié avec succès et enregistré sous la référence <strong>215 TN 4321</strong>.</p>
+                </div>
+            </div>
+
+        </div>
+    </main>
+    <script src="notifications.js"></script>
+
+</body>
+</html>

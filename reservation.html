@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuikPark - Mes Réservations</title>
+    <link rel="stylesheet" href="res.css">
+</head>
+<body>
+
+   <header>
+        <div class="navbar">
+            <div class="logo">
+                <span class="p-icon">P</span> QuikPark
+            </div>
+            <nav>
+                <a href="#" class="active">ACCUEIL</a>
+                <a href="#apropos">A PROPOS</a>
+                <a href="#services">SERVICES</a>
+                <a href="Untitled-2.html">PARKING</a>
+                <a href="reservation.html" >RÉSERVATION</a>
+                <a href="contact.html">CONTACT</a>
+                <a href="connexion.html">PROFIL</a>
+                <a href="connexion.html" class="btn-connexion">Connexion</a>
+            </nav>
+        </div>
+    </header>
+
+
+    <main class="reservation-page">
+        <div class="overlay"></div>
+        
+        <div class="container">
+            <h1>Mes Réservations</h1>
+            <div class="underline"></div>
+
+            <div class="alert-warning">
+                <span class="icon">⚠️</span>
+                <p>Votre réservation (Réf: RES-20250910203623-F) n'est pas confirmée. Elle sera automatiquement annulée après 1 heure.</p>
+            </div>
+
+            <div class="res-details">
+                <h3>📍 PARKING : PARKING Tunis Laffayett</h3>
+                <p><strong>Référence :</strong> RES-20250910203623-F</p>
+                <p><strong>Date :</strong> 2025-09-10 22:36:23</p>
+                <p><strong>Durée :</strong> 1</p>
+                <p><strong>Prix / h :</strong> 1.20 DT</p>
+                <p class="total">Total : <span>1.2 DT</span></p>
+
+                <div class="action-buttons">
+                    <button class="btn-annuler">Annuler</button>
+                    <button class="btn-quitter">Quitter</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+    <script src="reservation.js"></script>
+
+</body>
+</html>

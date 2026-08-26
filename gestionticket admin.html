@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuikPark Admin - Gestion des Tickets</title>
+    <style>
+        /* --- DESIGN SYSTEM QUIKPARK ADMIN --- */
+        :root {
+            --qp-dark-primary: #0b0f19;
+            --qp-dark-surface: #1e293b;
+            --qp-orange: #f97316;
+            --qp-orange-hover: #ea580c;
+            --qp-white: #ffffff;
+            --qp-text-muted: #64748b;
+            --qp-border: #334155;
+            
+            /* Status Couleurs */
+            --status-active: #10b981;    /* Vert */
+            --status-pending: #f59e0b;   /* Orange/Jaune */
+            --status-expired: #64748b;   /* Gris */
+            --status-cancelled: #ef4444; /* Rouge */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--qp-dark-primary);
+            color: #f8fafc;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR NAV ADMIN --- */
+        .sidebar {
+            width: 260px;
+            background: #0f172a;
+            border-right: 1px solid var(--qp-border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            justify-content: space-between;
+        }
+
+        .logo h1 { font-size: 1.5rem; font-weight: 800; }
+        .logo h1 span { color: var(--qp-orange); }
+        .logo .badge-admin {
+            font-size: 0.65rem;
+            background: rgba(249, 115, 22, 0.15);
+            color: var(--qp-orange);
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+
+        .nav-links { list-style: none; margin-top: 40px; flex-grow: 1; }
+        .nav-links li { margin-bottom: 8px; }
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-links li.active a, .nav-links a:hover {
+            background: var(--qp-dark-surface);
+            color: var(--qp-white);
+        }
+        .nav-links li.active a { border-left: 4px solid var(--qp-orange); }
+
+        /* --- ZONE PRINCIPALE --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: calc(100% - 260px);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+        .page-header h2 { font-size: 1.8rem; font-weight: 700; }
+
+        /* --- BARRE DE RECHERCHE & FILTRES --- */
+        .filter-bar {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+
+        .search-input {
+            flex-grow: 1;
+            min-width: 250px;
+            background: #0f172a;
+            border: 1px solid var(--qp-border);
+            padding: 12px 16px;
+            border-radius: 8px;
+            color: white;
+            outline: none;
+            font-size: 0.95rem;
+        }
+        .search-input:focus { border-color: var(--qp-orange); }
+
+        .filter-select {
+            background: #0f172a;
+            border: 1px solid var(--qp-border);
+            color: #f8fafc;
+            padding: 12px 16px;
+            border-radius: 8px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* --- TABLEAU DES TICKETS --- */
+        .tickets-panel {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 16px;
+            padding: 25px;
+            overflow-x: auto;
+        }
+
+        .tickets-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+
+        .tickets-table th {
+            padding: 14px 16px;
+            color: var(--qp-text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            border-bottom: 1px solid var(--qp-border);
+        }
+
+        .tickets-table td {
+            padding: 16px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #2d3748;
+            color: #e2e8f0;
+            vertical-align: middle;
+        }
+
+        .tickets-table tr:last-child td { border: none; }
+
+        /* Badges de Statut pill */
+        .badge-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+        .badge-status.active { background: rgba(16, 185, 129, 0.12); color: var(--status-active); }
+        .badge-status.pending { background: rgba(245, 158, 11, 0.12); color: var(--status-pending); }
+        .badge-status.expired { background: rgba(100, 116, 139, 0.12); color: var(--status-expired); }
+        .badge-status.cancelled { background: rgba(239, 68, 68, 0.12); color: var(--status-cancelled); }
+
+        /* Actions Boutons sur la ligne */
+        .actions-cell {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            background: #0f172a;
+            border: 1px solid var(--qp-border);
+            color: #e2e8f0;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-action:hover {
+            border-color: var(--qp-orange);
+            color: var(--qp-orange);
+        }
+        
+        .btn-action.danger-zone:hover {
+            border-color: var(--status-cancelled);
+            color: var(--status-cancelled);
+            background: rgba(239, 68, 68, 0.05);
+        }
+
+
+
+        
+    </style>
+</head>
+<body>
+
+    <!-- Barre latérale Admin -->
+    <nav class="sidebar">
+        <div>
+            <div class="logo">
+                <h1>Quik<span>Park</span><span class="badge-admin">Admin</span></h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#">📊 Supervison Live</a></li>
+                <li><a href="#">🚗 Places & Zones</a></li>
+                <li class="active"><a href="#">🎟️ Gestion Tickets</a></li>
+                <li><a href="#">💳 Flux Financiers</a></li>
+                <li><a href="#">⚙️ Config Bornes</a></li>
+            </ul>
+        </div>
+        <div style="color: var(--qp-text-muted); font-size: 0.8rem;">Console Admin v3.1</div>
+    </nav>
+
+    <!-- Zone principale -->
+    <main class="main-content">
+        
+        <div class="page-header">
+            <div>
+                <h2>Gestion des Réservations & Tickets</h2>
+                <p style="color: var(--qp-text-muted); margin-top: 4px;">Consultez, validez ou annulez les accès générés par les usagers du parking.</p>
+            </div>
+        </div>
+
+        <!-- Filtres et Barre de recherche -->
+        <section class="filter-bar">
+            <input type="text" class="search-input" placeholder="Rechercher par ID Ticket, Matricule (ex: 215 TN...) ou Client...">
+            
+            <select class="filter-select">
+                <option value="">Tous les statuts</option>
+                <option value="active">Actif (Dans le parking)</option>
+                <option value="pending">En attente (Planifié)</option>
+                <option value="expired">Expiré / Sorti</option>
+                <option value="cancelled">Annulé</option>
+            </select>
+
+            <select class="filter-select">
+                <option value="">Toutes les zones</option>
+                <option value="A">Zone A</option>
+                <option value="B">Zone B</option>
+            </select>
+        </section>
+
+        <!-- Tableau des tickets -->
+        <section class="tickets-panel">
+            <table class="tickets-table">
+                <thead>
+                    <tr>
+                        <th>ID Ticket</th>
+                        <th>Client</th>
+                        <th>Véhicule</th>
+                        <th>Zone / Place</th>
+                        <th>Période / Durée</th>
+                        <th>Statut</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Ticket 1 -->
+                    <tr>
+                        <td style="font-family: monospace; font-weight: 700; color: var(--qp-orange);">#QP-9941</td>
+                        <td>Ahmed Ben Ali</td>
+                        <td style="font-weight: 600;">215 TN 4321</td>
+                        <td>Zone A / <span style="color: white; font-weight: 600;">A-11</span></td>
+                        <td>Aujourd'hui (14:00 - 16:00)</td>
+                        <td><span class="badge-status active">Actif</span></td>
+                        <td class="actions-cell">
+                            <button class="btn-action">Forcer Sortie</button>
+                            <button class="btn-action danger-zone">Annuler</button>
+                        </td>
+                    </tr>
+
+                    <!-- Ticket 2 -->
+                    <tr>
+                        <td style="font-family: monospace; font-weight: 700; color: var(--qp-orange);">#QP-9945</td>
+                        <td>Marwen Trabelsi</td>
+                        <td style="font-weight: 600;">180 TN 9852</td>
+                        <td>Zone A / <span style="color: white; font-weight: 600;">A-03</span></td>
+                        <td>Ce soir (20:00 - 22:30)</td>
+                        <td><span class="badge-status pending">En attente</span></td>
+                        <td class="actions-cell">
+                            <button class="btn-action">Valider Entrée</button>
+                            <button class="btn-action danger-zone">Annuler</button>
+                        </td>
+                    </tr>
+
+                    <!-- Ticket 3 -->
+                    <tr>
+                        <td style="font-family: monospace; font-weight: 700; color: var(--qp-text-muted);">#QP-8812</td>
+                        <td>Sonia Mansour</td>
+                        <td style="font-weight: 600;">99 TN 1245</td>
+                        <td>Zone B / <span style="color: white; font-weight: 600;">B-07</span></td>
+                        <td>Hier (09:00 - 11:30)</td>
+                        <td><span class="badge-status expired">Expiré</span></td>
+                        <td class="actions-cell">
+                            <button class="btn-action">Détails</button>
+                        </td>
+                    </tr>
+
+                    <!-- Ticket 4 -->
+                    <tr>
+                        <td style="font-family: monospace; font-weight: 700; color: var(--qp-text-muted);">#QP-7521</td>
+                        <td>Yassine Ayari</td>
+                        <td style="font-weight: 600;">154 TN 6620</td>
+                        <td>Zone A / <span style="color: white; font-weight: 600;">A-05</span></td>
+                        <td>15 Juin (10:00 - 12:00)</td>
+                        <td><span class="badge-status cancelled">Annulé</span></td>
+                        <td class="actions-cell">
+                            <button class="btn-action">Détails</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+    <script src="gestion.js"></script>
+
+</body>
+</html>

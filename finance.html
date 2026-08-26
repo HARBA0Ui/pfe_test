@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuikPark Admin - Flux Financiers</title>
+    <style>
+        /* --- DESIGN SYSTEM QUIKPARK ADMIN --- */
+        :root {
+            --qp-dark-primary: #0b0f19;
+            --qp-dark-surface: #1e293b;
+            --qp-orange: #f97316;
+            --qp-orange-hover: #ea580c;
+            --qp-white: #ffffff;
+            --qp-text-muted: #64748b;
+            --qp-border: #334155;
+            
+            /* Status Financiers */
+            --money-success: #10b981;  /* Payé / Complété */
+            --money-pending: #f59e0b;  /* En attente */
+            --money-failed: #ef4444;   /* Échoué */
+            --accent-cyan: #0ea5e9;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--qp-dark-primary);
+            color: #f8fafc;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR NAV ADMIN --- */
+        .sidebar {
+            width: 260px;
+            background: #0f172a;
+            border-right: 1px solid var(--qp-border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            justify-content: space-between;
+        }
+
+        .logo h1 { font-size: 1.5rem; font-weight: 800; }
+        .logo h1 span { color: var(--qp-orange); }
+        .logo .badge-admin {
+            font-size: 0.65rem;
+            background: rgba(249, 115, 22, 0.15);
+            color: var(--qp-orange);
+            padding: 2px 6px;
+            border-radius: 4px;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-left: 5px;
+            vertical-align: middle;
+        }
+
+        .nav-links { list-style: none; margin-top: 40px; flex-grow: 1; }
+        .nav-links li { margin-bottom: 8px; }
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        .nav-links li.active a, .nav-links a:hover {
+            background: var(--qp-dark-surface);
+            color: var(--qp-white);
+        }
+        .nav-links li.active a { border-left: 4px solid var(--qp-orange); }
+
+        /* --- ZONE PRINCIPALE --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            max-width: 1400px;
+            margin: 0 auto;
+            width: calc(100% - 260px);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+        }
+        .page-header h2 { font-size: 1.8rem; font-weight: 700; }
+
+        /* --- FINANCIAL SUMMARY CARDS --- */
+        .finance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        .finance-card {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 14px;
+            padding: 25px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .finance-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+        }
+        .card-revenue::before { background: var(--qp-orange); }
+        .card-parking::before { background: var(--accent-cyan); }
+        .card-ev::before { background: var(--money-success); }
+
+        .finance-card p {
+            font-size: 0.8rem;
+            color: var(--qp-text-muted);
+            text-transform: uppercase;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+        .finance-card h3 {
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--qp-white);
+        }
+        .finance-card .sub-text {
+            font-size: 0.8rem;
+            color: #94a3b8;
+            margin-top: 10px;
+            display: block;
+        }
+
+        /* --- TWO COLUMN LAYOUT --- */
+        .finance-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 1100px) {
+            .finance-layout {
+                grid-template-columns: 1fr 450px;
+            }
+        }
+
+        /* HISTORIQUE DES TRANSACTIONS (GAUCHE) */
+        .transactions-panel {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 16px;
+            padding: 25px;
+        }
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        .panel-title { font-size: 1.2rem; font-weight: 700; }
+
+        .finance-table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        .finance-table th {
+            padding: 12px 16px;
+            color: var(--qp-text-muted);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            border-bottom: 1px solid var(--qp-border);
+        }
+        .finance-table td {
+            padding: 16px;
+            font-size: 0.9rem;
+            border-bottom: 1px solid #2d3748;
+            color: #e2e8f0;
+        }
+        .finance-table tr:last-child td { border: none; }
+
+        .type-tag {
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .type-tag.parking { background: rgba(14, 165, 233, 0.12); color: var(--accent-cyan); }
+        .type-tag.ev-charge { background: rgba(16, 185, 129, 0.12); color: var(--money-success); }
+        .type-tag.wallet { background: rgba(249, 115, 22, 0.12); color: var(--qp-orange); }
+
+        .status-badge {
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        /* VALIDATION RECHARGE PORTEFEUILLE (DROITE) */
+        .requests-panel {
+            background: var(--qp-dark-surface);
+            border: 1px solid var(--qp-border);
+            border-radius: 16px;
+            padding: 25px;
+            height: fit-content;
+        }
+        .request-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        .request-card {
+            background: #0f172a;
+            border: 1px solid var(--qp-border);
+            border-radius: 12px;
+            padding: 16px;
+        }
+        .request-user {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        .request-user h4 { font-size: 0.95rem; font-weight: 600; }
+        .request-user .amount-badge {
+            background: rgba(249, 115, 22, 0.15);
+            color: var(--qp-orange);
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-weight: 700;
+            font-size: 0.9rem;
+        }
+        .request-meta {
+            font-size: 0.8rem;
+            color: var(--qp-text-muted);
+            margin-bottom: 14px;
+        }
+        .request-actions {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-accept {
+            flex: 1;
+            background: var(--money-success);
+            color: white;
+            border: none;
+            padding: 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-refuse {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--money-failed);
+            border: 1px solid var(--money-failed);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-accept:hover { opacity: 0.9; }
+        .btn-refuse:hover { background: var(--money-failed); color: white; }
+
+    </style>
+</head>
+<body>
+
+    <!-- Barre latérale Admin -->
+    <nav class="sidebar">
+        <div>
+            <div class="logo">
+                <h1>Quik<span>Park</span><span class="badge-admin">Admin</span></h1>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#">📊 Supervison Live</a></li>
+                <li><a href="#">🚗 Places & Zones</a></li>
+                <li><a href="#">🎟️ Gestion Tickets</a></li>
+                <li class="active"><a href="#">💳 Flux Financiers</a></li>
+                <li><a href="#">⚙️ Config Bornes</a></li>
+            </ul>
+        </div>
+        <div style="color: var(--qp-text-muted); font-size: 0.8rem;">Console Admin v3.1</div>
+    </nav>
+
+    <!-- Zone principale -->
+    <main class="main-content">
+        
+        <div class="page-header">
+            <div>
+                <h2>Suivi des Flux Financiers</h2>
+                <p style="color: var(--qp-text-muted); margin-top: 4px;">Analysez les recettes globales, les recharges de comptes et l'historique des transactions.</p>
+            </div>
+        </div>
+
+        <!-- KPI Cartes Financières -->
+        <section class="finance-grid">
+            <div class="finance-card card-revenue">
+                <p>Recettes Totales (Mensuel)</p>
+                <h3>14,850 DT</h3>
+                <span class="sub-text">Mois en cours (Juin 2026)</span>
+            </div>
+            <div class="finance-card card-parking">
+                <p>Revenus Réservations</p>
+                <h3>9,420 DT</h3>
+                <span class="sub-text" style="color: var(--accent-cyan);">63% des gains totaux</span>
+            </div>
+            <div class="finance-card card-ev">
+                <p>Revenus Bornes Électriques</p>
+                <h3>5,430 DT</h3>
+                <span class="sub-text" style="color: var(--money-success);">37% des gains totaux</span>
+            </div>
+        </section>
+
+        <!-- Layout Central Split -->
+        <div class="finance-layout">
+            
+            <!-- BLOC DE GAUCHE : Historique des transactions récentes -->
+            <section class="transactions-panel">
+                <div class="panel-header">
+                    <h3 class="panel-title">Transactions Récentes</h3>
+                </div>
+
+                <table class="finance-table">
+                    <thead>
+                        <tr>
+                            <th>ID Trans</th>
+                            <th>Client</th>
+                            <th>Type</th>
+                            <th>Montant</th>
+                            <th>Date & Heure</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td style="font-family: monospace; color: var(--qp-text-muted);">#TX-1092</td>
+                            <td style="font-weight: 600;">Ahmed Ben Ali</td>
+                            <td><span class="type-tag parking">Parking</span></td>
+                            <td style="font-weight: 700; color: white;">4,500 DT</td>
+                            <td>Aujourd'hui à 10:35</td>
+                            <td><span class="status-badge" style="color: var(--money-success);">● Réussi</span></td>
+                        </tr>
+                        <tr>
+                            <td style="font-family: monospace; color: var(--qp-text-muted);">#TX-1091</td>
+                            <td style="font-weight: 600;">Sonia Mansour</td>
+                            <td><span class="type-tag ev-charge">EV Charge</span></td>
+                            <td style="font-weight: 700; color: white;">18,200 DT</td>
+                            <td>Aujourd'hui à 09:14</td>
+                            <td><span class="status-badge" style="color: var(--money-success);">● Réussi</span></td>
+                        </tr>
+                        <tr>
+                            <td style="font-family: monospace; color: var(--qp-text-muted);">#TX-1090</td>
+                            <td style="font-weight: 600;">Marwen Trabelsi</td>
+                            <td><span class="type-tag wallet">Recharge</span></td>
+                            <td style="font-weight: 700; color: white;">20,000 DT</td>
+                            <td>Hier à 18:45</td>
+                            <td><span class="status-badge" style="color: var(--money-success);">● Réussi</span></td>
+                        </tr>
+                        <tr>
+                            <td style="font-family: monospace; color: var(--qp-text-muted);">#TX-1089</td>
+                            <td style="font-weight: 600;">Yassine Ayari</td>
+                            <td><span class="type-tag parking">Parking</span></td>
+                            <td style="font-weight: 700; color: white;">3,000 DT</td>
+                            <td>14 Juin à 11:20</td>
+                            <td><span class="status-badge" style="color: var(--money-failed);">● Échoué</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </section>
+
+            <!-- BLOC DE DROITE : Demandes d'approbation Portefeuille (ex: Virement ou Cash au guichet) -->
+            <section class="requests-panel">
+                <h3 class="panel-title">Recharges en attente de validation</h3>
+                
+                <div class="request-list">
+                    <!-- Demande 1 -->
+                    <div class="request-card">
+                        <div class="request-user">
+                            <h4>Sami Kallel</h4>
+                            <span class="amount-badge">30,000 DT</span>
+                        </div>
+                        <div class="request-meta">
+                            Méthode : Versement Bancaire / Poste <br>
+                            Reçu le : Aujourd'hui à 08:22
+                        </div>
+                        <div class="request-actions">
+                            <button class="btn-accept">Valider la recharge</button>
+                            <button class="btn-refuse">Refuser</button>
+                        </div>
+                    </div>
+
+                    <!-- Demande 2 -->
+                    <div class="request-card">
+                        <div class="request-user">
+                            <h4>Amel Majri</h4>
+                            <span class="amount-badge">50,000 DT</span>
+                        </div>
+                        <div class="request-meta">
+                            Méthode : Paiement Cash au Guichet d'accueil <br>
+                            Reçu le : Hier à 16:40
+                        </div>
+                        <div class="request-actions">
+                            <button class="btn-accept">Valider la recharge</button>
+                            <button class="btn-refuse">Refuser</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+    <script src="finance.js"></script>
+
+</body>
+</html>

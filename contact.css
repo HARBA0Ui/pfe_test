@@ -1,0 +1,107 @@
+:root {
+    --bg-dark-blue: #103144; /* Le bleu pétrole du design */
+    --primary-orange: #FF4500;
+    --text-white: #ffffff;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.section {
+    background-color: var(--bg-dark-blue);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.contact{
+    width: 100%;
+    max-width: 600px;
+    text-align: center;
+}
+
+/* Titre avec le soulignement sous "tez" */
+.title {
+    color: var(--text-white);
+    font-size: 2.5rem;
+    margin-bottom: 60px;
+    position: relative;
+    display: inline-block;
+}
+
+.title span {
+    position: relative;
+}
+
+.title::after {
+    content: "";
+    position: absolute;
+    bottom: -5px;
+    left: 45%; /* Positionné approximativement sous la partie centrale */
+    width: 40px;
+    height: 4px;
+    background-color: var(--primary-orange);
+}
+
+/* Champs de saisie */
+
+input {
+    margin-bottom: 25px;
+
+
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid var(--text-white);
+    padding: 10px 0;
+    color: var(--text-white);
+    font-size: 1.1rem;
+    outline: none;
+    transition: border-color 0.3s ease;
+}
+
+input:focus {
+    border-bottom-color: var(--primary-orange);
+}
+
+/* Placeholder color */
+input::placeholder {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+/* Bouton Envoyer */
+.btn-send {
+    background-color: var(--primary-orange);
+    color: var(--text-white);
+    border: none;
+    padding: 15px 50px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    margin-top: 30px;
+    transition: transform 0.2s ease, background-color 0.3s ease;
+}
+
+.btn-send:hover {
+    background-color: #e63e00;
+    transform: scale(1.05);
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

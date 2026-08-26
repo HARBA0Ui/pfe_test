@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuikPark - Mes Tickets</title>
+    <style>
+        /* --- DESIGN SYSTEM QUIKPARK --- */
+        :root {
+            --qp-dark-primary: #0b0f19;
+            --qp-dark-surface: #1e293b;
+            --qp-orange: #f97316;
+            --qp-orange-hover: #ea580c;
+            --qp-white: #ffffff;
+            --qp-text-muted: #64748b;
+            --qp-border: #334155;
+            
+            /* Status */
+            --status-active: #10b981;
+            --status-expired: #64748b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        body {
+            background-color: var(--qp-dark-primary);
+            color: #f8fafc;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR NAV --- */
+        .sidebar {
+            width: 260px;
+            background: #0f172a;
+            border-right: 1px solid var(--qp-border);
+            display: flex;
+            flex-direction: column;
+            padding: 25px;
+            justify-content: space-between;
+        }
+
+        .logo h1 {
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+
+        .logo h1 span {
+            color: var(--qp-orange);
+        }
+
+        .nav-links {
+            list-style: none;
+            margin-top: 40px;
+            flex-grow: 1;
+        }
+
+        .nav-links li { margin-bottom: 8px; }
+
+        .nav-links a {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            color: #94a3b8;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .nav-links li.active a, .nav-links a:hover {
+            background: var(--qp-dark-surface);
+            color: var(--qp-white);
+        }
+
+        .nav-links li.active a { border-left: 4px solid var(--qp-orange); }
+
+        /* --- MAIN CONTENT --- */
+        .main-content {
+            flex-grow: 1;
+            padding: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: calc(100% - 260px);
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .page-header p {
+            color: var(--qp-text-muted);
+            margin-top: 5px;
+        }
+
+        /* --- TICKETS CONTAINER --- */
+        .tickets-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        /* --- STRUCTURE D'UN TICKET PREMIUM --- */
+        .ticket-card {
+            background: var(--qp-dark-surface);
+            border-radius: 16px;
+            border: 1px solid var(--qp-border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .ticket-card {
+                flex-direction: row;
+            }
+        }
+
+        /* Partie Infos (Gauche) */
+        .ticket-info {
+            padding: 30px;
+            flex-grow: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 20px;
+        }
+
+        .info-group p {
+            font-size: 0.8rem;
+            color: var(--qp-text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .info-group h4 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--qp-white);
+        }
+
+        /* Badge de statut */
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            width: fit-content;
+        }
+
+        .status-badge.active {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--status-active);
+        }
+
+        .status-badge.expired {
+            background: rgba(100, 116, 139, 0.15);
+            color: var(--status-expired);
+        }
+
+        /* Ligne de coupure */
+        .ticket-divider {
+            border-left: 2px dashed var(--qp-border);
+            position: relative;
+            margin: 0 10px;
+        }
+
+        .ticket-divider::before, .ticket-divider::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: var(--qp-dark-primary);
+            border-radius: 50%;
+            left: -11px;
+        }
+        .ticket-divider::before { top: -10px; }
+        .ticket-divider::after { bottom: -10px; }
+
+        /* Partie QR Code & Actions (Droite) */
+        .ticket-action-zone {
+            padding: 30px;
+            background: #111827;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-width: 220px;
+            gap: 15px;
+        }
+
+        .qr-code-box {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            width: 110px;
+            height: 110px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .qr-code-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .btn-ticket-action {
+            background: transparent;
+            color: #94a3b8;
+            border: 1px solid var(--qp-border);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            width: 100%;
+            text-align: center;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .btn-ticket-action:hover {
+            border-color: var(--qp-orange);
+            color: var(--qp-white);
+        }
+
+        .btn-cancel {
+            color: #ef4444;
+        }
+        .btn-cancel:hover {
+            background: rgba(239, 68, 68, 0.1);
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .section-title {
+            margin-top: 40px;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            color: var(--qp-text-muted);
+            border-bottom: 1px solid var(--qp-border);
+            padding-bottom: 10px;
+        }
+
+        /* --- OVERLAY & MODALE FACTURE --- */
+        .facture-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(11, 15, 25, 0.85);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .facture-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            padding: 30px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            color: #f8fafc;
+            animation: qpScaleUp 0.2s ease-out;
+        }
+
+        @keyframes qpScaleUp {
+            from { transform: scale(0.95); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .facture-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .facture-header h2 {
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        .facture-header h2 span {
+            color: var(--qp-orange);
+        }
+
+        .facture-header p {
+            font-size: 0.8rem;
+            color: var(--qp-text-muted);
+        }
+
+        .facture-badge {
+            background: rgba(16, 185, 129, 0.15);
+            color: #10b981;
+            border: 1px solid #10b981;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        .facture-divider {
+            border: none;
+            border-top: 1px dashed var(--qp-border);
+            margin: 20px 0;
+        }
+
+        .facture-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            margin-bottom: 10px;
+            color: #cbd5e1;
+        }
+
+        .facture-table {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 20px 0;
+        }
+
+        .facture-table-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            padding: 6px 0;
+        }
+
+        .facture-table-row.header {
+            border-bottom: 1px solid var(--qp-border);
+            font-weight: 600;
+            color: var(--qp-text-muted);
+            margin-bottom: 6px;
+        }
+
+        .facture-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            padding-top: 10px;
+            border-top: 1px solid var(--qp-border);
+        }
+
+        .facture-total strong {
+            color: var(--qp-orange);
+        }
+
+        .facture-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 25px;
+        }
+
+        .btn-facture-print {
+            flex: 1;
+            background: var(--qp-orange);
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-facture-print:hover {
+            background: var(--qp-orange-hover);
+        }
+
+        .btn-facture-close {
+            background: transparent;
+            color: var(--qp-text-muted);
+            border: 1px solid var(--qp-border);
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-facture-close:hover {
+            color: white;
+            border-color: white;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Barre latérale de navigation -->
+    <nav class="sidebar">
+        <div>
+            <div class="logo">
+                <h1>Quik<span>Park</span></h1>
+            </div>
+            <ul class="nav-links">
+                 <li><a href="utilisateur.html">Profil</a></li>
+                <li><a href="vide.html">Vue d'ensemble</a></li>
+                <li><a href="Untitled-2.html">Réservation</a></li>
+                <li class="active"><a href="#">Mes Tickets</a></li>
+                <li><a href="borne de recharge.html">Bornes de Recharge</a></li>
+                <li><a href="notif.html">Notification</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Zone principale -->
+    <main class="main-content">
+        
+        <div class="page-header">
+            <h2>Mes Réservations & Tickets</h2>
+            <p>Présentez le QR Code à la borne d'entrée du parking pour ouvrir la barrière.</p>
+        </div>
+
+        <div class="tickets-container">
+            
+            <!-- TICKET ACTIF -->
+            <div class="ticket-card">
+                <div class="ticket-info">
+                    <div class="info-group">
+                        <p>Statut</p>
+                        <span class="status-badge active">Confirmé</span>
+                    </div>
+                    <div class="info-group">
+                        <p>ID Réservation</p>
+                        <h4>#QP-9941</h4>
+                    </div>
+                    <div class="info-group">
+                        <p>Emplacement</p>
+                        <h4 style="color: var(--qp-orange);">Zone A / Place A-11</h4>
+                    </div>
+                    <div class="info-group">
+                        <p>Parking</p>
+                        <h4>Terminal Central</h4>
+                    </div>
+                    <div class="info-group">
+                        <p>Date</p>
+                        <h4>24 Juin 2026</h4>
+                    </div>
+                    <div class="info-group">
+                        <p>Horaires</p>
+                        <h4>14:00 - 16:00</h4>
+                    </div>
+                    <div class="info-group">
+                        <p>Véhicule</p>
+                        <h4>Voiture (Mégane - 215 TN ...)</h4>
+                    </div>
+                    <div class="info-group">
+                        <p>Prix Total</p>
+                        <h4>5,000 DT</h4>
+                    </div>
+                </div>
+
+                <div class="ticket-divider"></div>
+
+                <div class="ticket-action-zone">
+                    <div class="qr-code-box">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=QuikPark-Ticket-A11-9941" alt="QR Code d'accès">
+                    </div>
+                    <button class="btn-ticket-action">Télécharger PDF</button>
+                    <button class="btn-ticket-action btn-cancel">Annuler la place</button>
+                </div>
+            </div>
+
+            <!-- Historique -->
+            <div class="section-title">Historique des stationnements</div>
+
+            <!-- TICKET EXPIRÉ -->
+            <div class="ticket-card" style="opacity: 0.65;">
+                <div class="ticket-info">
+                    <div class="info-group">
+                        <p>Statut</p>
+                        <span class="status-badge expired">Terminé</span>
+                    </div>
+                    <div class="info-group">
+                        <p>ID Réservation</p>
+                        <h4>#QP-8812</h4>
+                    </div>
+                    <div class="info-group">
+                        <p>Emplacement</p>
+                        <h4>Zone B / Place B-03</h4>
+                    </div>
+                    <div class="info-group">
+                        <p>Parking</p>
+                        <h4>Terminal Central</h4>
+                    </div>
+                    <div class="info-group">
+                        <p>Date</p>
+                        <h4>18 Mai 2026</h4>
+                    </div>
+                    <div class="info-group">
+                        <p>Horaires</p>
+                        <h4>09:00 - 11:30</h4>
+                    </div>
+                    <div class="info-group">
+                        <p>Véhicule</p>
+                        <h4>Voiture</h4>
+                    </div>
+                    <div class="info-group">
+                        <p>Prix Payé</p>
+                        <h4>6,250 DT</h4>
+                    </div>
+                </div>
+
+                <div class="ticket-divider"></div>
+
+                <div class="ticket-action-zone" style="background: #111827;">
+                    <button id="btn-show-facture" class="btn-ticket-action" style="width: 100%;">Voir la facture</button>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- MODALE FACTURE DÉTAILLÉE -->
+    <div id="facture-modal" class="facture-overlay" style="display: none;">
+        <div class="facture-card">
+            <div class="facture-header">
+                <div>
+                    <h2>Quik<span>Park</span></h2>
+                    <p>Reçu de Stationnement</p>
+                </div>
+                <div class="facture-badge">PAYÉ</div>
+            </div>
+
+            <hr class="facture-divider">
+
+            <div class="facture-body">
+                <div class="facture-row">
+                    <span>N° Facture :</span>
+                    <strong>#INV-8812</strong>
+                </div>
+                <div class="facture-row">
+                    <span>Date de transaction :</span>
+                    <span>18 Mai 2026</span>
+                </div>
+                <div class="facture-row">
+                    <span>ID Réservation :</span>
+                    <span>#QP-8812</span>
+                </div>
+                <div class="facture-row">
+                    <span>Emplacement :</span>
+                    <span>Zone B / Place B-03</span>
+                </div>
+                <div class="facture-row">
+                    <span>Horaires :</span>
+                    <span>09:00 - 11:30 (2h30m)</span>
+                </div>
+                <div class="facture-row">
+                    <span>Véhicule :</span>
+                    <span>Voiture</span>
+                </div>
+
+                <div class="facture-table">
+                    <div class="facture-table-row header">
+                        <span>Description</span>
+                        <span>Montant</span>
+                    </div>
+                    <div class="facture-table-row">
+                        <span>Tarif stationnement (2h30m)</span>
+                        <span>5,000 DT</span>
+                    </div>
+                    <div class="facture-table-row">
+                        <span>TVA (25%)</span>
+                        <span>1,250 DT</span>
+                    </div>
+                </div>
+
+                <div class="facture-total">
+                    <span>Total Payé</span>
+                    <strong>6,250 DT</strong>
+                </div>
+            </div>
+
+            <div class="facture-actions">
+                <button id="btn-print-facture" class="btn-facture-print">🖨️ Imprimer / PDF</button>
+                <button id="btn-close-facture" class="btn-facture-close">Fermer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGIQUE JAVASCRIPT -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const btnShowFacture = document.getElementById('btn-show-facture');
+            const factureModal = document.getElementById('facture-modal');
+            const btnCloseFacture = document.getElementById('btn-close-facture');
+            const btnPrintFacture = document.getElementById('btn-print-facture');
+
+            // Afficher la modale au clic
+            if (btnShowFacture && factureModal) {
+                btnShowFacture.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    factureModal.style.display = 'flex';
+                });
+            }
+
+            // Fermer la modale au clic sur "Fermer"
+            if (btnCloseFacture) {
+                btnCloseFacture.addEventListener('click', () => {
+                    factureModal.style.display = 'none';
+                });
+            }
+
+            // Fermer si clic à l'extérieur de la modale
+            if (factureModal) {
+                factureModal.addEventListener('click', (e) => {
+                    if (e.target === factureModal) {
+                        factureModal.style.display = 'none';
+                    }
+                });
+            }
+
+            // Lancer l'impression
+            if (btnPrintFacture) {
+                btnPrintFacture.addEventListener('click', () => {
+                    window.print();
+                });
+            }
+        });
+    </script>
+    <script src="tickets.js"></script>
+</body>
+</html>
+</body>
+</html>
